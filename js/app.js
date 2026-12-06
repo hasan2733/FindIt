@@ -97,11 +97,25 @@ function setupHamburger() {
 
 // ===== AUTH MODAL =====
 let authMode = 'login'; // 'login' or 'signup'
+let lastAuthTrigger = null;
+
+function closeAuthModal() {
+    const modal = document.getElementById('authModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    if (lastAuthTrigger && typeof lastAuthTrigger.focus === 'function') {
+        lastAuthTrigger.focus();
+    }
+    lastAuthTrigger = null;
+}
 
 function openAuthModal(mode = 'login') {
     authMode = mode;
     const modal = document.getElementById('authModal');
     if (!modal) return;
+    if (modal.style.display !== 'flex') {
+        lastAuthTrigger = document.activeElement;
+    }
     modal.style.display = 'flex';
     document.getElementById('authModalTitle').textContent = mode === 'login' ? 'Welcome Back' : 'Create Account';
     document.getElementById('authModalSubtitle').textContent = mode === 'login' ? 'Sign in to continue' : 'Join FindIt to report items';
@@ -122,9 +136,14 @@ function setupAuthModal() {
     const form = document.getElementById('authForm');
     if (!modal || !form) return;
 
-    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    closeBtn.addEventListener('click', closeAuthModal);
     window.addEventListener('click', (e) => {
-        if (e.target === modal) modal.style.display = 'none';
+        if (e.target === modal) closeAuthModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') {
+            closeAuthModal();
+        }
     });
 
     form.addEventListener('submit', function(e) {
