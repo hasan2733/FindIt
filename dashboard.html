@@ -23,7 +23,10 @@
     </nav>
 
     <main class="dashboard-main">
-        <h1 class="page-title">Account Dashboard</h1>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <h1 class="page-title" style="margin-bottom:0;">Account Dashboard</h1>
+            <button type="button" class="btn btn-outline" id="resetDemoDataBtn">Reset demo data</button>
+        </div>
         <div class="dashboard-stats" id="dashboardStats"><p class="loading-placeholder">Loading stats...</p></div>
         <div class="dashboard-sections">
             <div class="dashboard-column">
