@@ -306,6 +306,11 @@ function initializeData() {
     }
 }
 
+function resetDemoData() {
+    Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+    initializeData();
+}
+
 function getData(key) {
     return JSON.parse(localStorage.getItem(key)) || [];
 }

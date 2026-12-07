@@ -1,6 +1,16 @@
 // dashboard.js - User dashboard functionality
 
 document.addEventListener('DOMContentLoaded', function() {
+    const resetBtn = document.getElementById('resetDemoDataBtn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+            if (!confirm('Reset all local demo data and sign out?')) return;
+            resetDemoData();
+            showToast('Demo data reset.');
+            window.location.href = 'index.html';
+        });
+    }
+
     const user = getCurrentUser();
     if (!user) {
         showToast('Please login to view your dashboard.');
