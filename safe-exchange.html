@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Safe Exchange — FindIt</title>
-        <meta name="description" content="FindIt — a smart lost & found platform to report lost or found items, explore listings, and coordinate safe exchanges.">
+    <meta name="description" content="Coordinate a safe handover of a found item on FindIt with public meeting locations and a checklist.">
     <meta name="theme-color" content="#176b87">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="apple-touch-icon" href="assets/logo.svg">
@@ -19,21 +19,25 @@
      }
      </script>
 </head>
-<body>
+<body class="page-safe-exchange">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Primary">
         <div class="nav-container">
-            <a href="index.html" class="nav-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="34" height="34" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></a>
+            <a href="index.html" class="nav-brand" aria-label="FindIt home">
+                <img class="brand-logo" src="assets/logo.svg" alt="" width="34" height="34" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span>
+            </a>
             <div class="nav-links" id="navLinks">
                 <a href="index.html" class="nav-link">Home</a>
                 <a href="explore.html" class="nav-link">Explore</a>
                 <a href="report.html" class="nav-link">Report Item</a>
                 <a href="dashboard.html" class="nav-link">Dashboard</a>
-                <a href="safe-exchange.html" class="nav-link active">Safe Exchange</a>
+                <a href="safe-exchange.html" class="nav-link active" aria-current="page">Safe Exchange</a>
                 <a href="about-author.html" class="nav-link">About Author</a>
             </div>
             <div class="nav-auth" id="navAuth"></div>
-            <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><span></span><span></span><span></span></button>
+            <button class="hamburger" id="hamburger" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
         </div>
     </nav>
 
@@ -104,20 +108,40 @@
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="30" height="30" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></div>
-            <div class="footer-links">
+            <nav class="footer-links" aria-label="Footer">
                 <a href="index.html">Home</a>
                 <a href="explore.html">Explore</a>
                 <a href="report.html">Report</a>
                 <a href="dashboard.html">Dashboard</a>
                 <a href="safe-exchange.html">Safe Exchange</a>
                 <a href="about-author.html" class="author-link">About Author</a>
-            </div>
+            </nav>
         </div>
-        <div class="footer-bottom"><p>© 2026 FindIt. All rights reserved.</p></div>
+        <div class="footer-bottom"><p>&copy; 2026 FindIt. Built by <a href="about-author.html" class="author-link">Abid Hasan</a>.</p></div>
     </footer>
 
+    <div class="modal-overlay" id="authModal">
+        <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+            <button class="modal-close" aria-label="Close dialog" id="authModalClose">Close</button>
+            <h2 id="authModalTitle">Welcome to FindIt</h2>
+            <p class="modal-subtitle" id="authModalSubtitle">Sign in to report items and track your activity.</p>
+            <form id="authForm">
+                <div id="authNameField" style="display:none;">
+                    <label for="authName">Full Name</label>
+                    <input type="text" id="authName" placeholder="Enter your name">
+                </div>
+                <label for="authEmail">Email Address</label>
+                <input type="email" id="authEmail" placeholder="you@campus.edu" required>
+                <label for="authPassword">Password</label>
+                <input type="password" id="authPassword" placeholder="Create a password" minlength="4" required>
+                <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Sign In</button>
+            </form>
+            <p class="auth-toggle" id="authToggleText">New here? <a href="#" id="authToggleLink">Create an account</a></p>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="contactModal" style="display:none;">
-        <div class="modal">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Safe Exchange">
             <button class="modal-close" aria-label="Close dialog" id="contactModalClose">Close</button>
             <h2>Safe Exchange</h2>
             <p class="modal-subtitle">We will contact the finder for you.</p>
@@ -127,7 +151,7 @@
         </div>
     </div>
 
-    <div class="toast-container" id="toastContainer"></div>
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>

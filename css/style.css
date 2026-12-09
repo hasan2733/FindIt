@@ -2065,3 +2065,127 @@ body {
   .chart-label { width: 104px; font-size: 0.88rem; }
   .toast-container { left: 1rem; right: 1rem; bottom: 1rem; }
 }
+
+/* ===== UI SYNC V3 — consistent design system on every page ===== */
+:root {
+  --border: #dde6eb;
+  --border-strong: #b9d4de;
+  --surface-soft: #edf6f8;
+  --radius-sm: 0.65rem;
+  --radius-lg: 1.25rem;
+  --shadow-card: 0 4px 16px rgba(31, 41, 51, 0.06);
+  --shadow-lift: 0 14px 34px rgba(31, 41, 51, 0.12);
+  --container: 1200px;
+}
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+.footer { margin-top: auto; }
+main { width: 100%; }
+.explore-main, .report-main, .dashboard-main, .details-main, .safe-exchange-main {
+  max-width: var(--container); margin-inline: auto;
+  padding-top: clamp(1.75rem, 4vw, 2.75rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.page-title { color: var(--ink); letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.45rem; }
+.page-subtitle { color: var(--muted); max-width: 68ch; margin-bottom: 1.75rem; }
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem;
+}
+.page-header .page-subtitle { margin-bottom: 0; }
+.page-breadcrumb { margin-bottom: 1rem; }
+.page-breadcrumb a { color: var(--brand); font-weight: 700; }
+.page-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.section-cta { text-align: center; margin-top: 1.5rem; }
+.recent-section-spaced { margin-top: 3rem; }
+.author-cta-outline { color: #fff; border-color: rgba(255,255,255,0.7); }
+.author-cta-outline:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+/* Navbar / footer — identical chrome everywhere */
+.navbar { border-bottom: 1px solid var(--border); }
+.nav-brand { border-radius: var(--radius-sm); padding: 0.2rem 0.35rem 0.2rem 0.1rem; }
+.nav-brand:hover .brand-logo { transform: translateY(-1px); }
+.brand-logo { transition: transform 0.2s ease; }
+.nav-link { border-radius: 999px; }
+.nav-link.active { font-weight: 700; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.footer { background: linear-gradient(180deg, #20343d 0%, #182a33 100%); }
+.footer-content { max-width: var(--container); margin-inline: auto; width: 100%; }
+.footer-bottom { max-width: var(--container); margin-inline: auto; width: 100%; }
+.footer-links a { min-height: 36px; display: inline-flex; align-items: center; border-radius: 0.4rem; }
+.footer-bottom .author-link { color: #f4c48d; font-weight: 700; }
+.footer-bottom .author-link:hover { color: #ffd9ae; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Buttons — one shape, one rhythm */
+.btn { border-radius: 0.75rem; line-height: 1.2; }
+.btn-sm { min-height: 38px; padding: 0.45rem 0.9rem; border-radius: 0.6rem; }
+.btn:disabled, .btn[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+.pagination button { border-radius: 0.6rem; }
+
+/* Cards — shared border, radius, hover */
+.item-card, .step-card, .stat-card, .dash-stat, .dashboard-column,
+.exchange-card, .success-card, .item-detail-card, .related-items,
+.tips-sidebar, .report-form, .filter-panel, .author-link-card, .author-project {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.item-card, .step-card, .stat-card, .dash-stat, .exchange-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.item-card:hover, .step-card:hover, .stat-card:hover, .dash-stat:hover, .exchange-card:hover {
+  transform: translateY(-3px); border-color: var(--border-strong); box-shadow: var(--shadow-lift);
+}
+.dashboard-column h2, .exchange-card h2, .form-section h2 { color: var(--ink); letter-spacing: -0.01em; }
+
+/* Forms & filters — uniform controls */
+.filter-panel {
+  background: #fff; padding: 1rem; gap: 0.75rem;
+  display: grid; grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(130px, 1fr)) auto;
+}
+.filter-panel select, .filter-search, .sort-bar select,
+.form-group input, .form-group select, .form-group textarea,
+.modal form input {
+  border: 1.5px solid var(--border); border-radius: 0.7rem; background: #fff;
+  padding-inline: 0.85rem; width: 100%;
+}
+.filter-search { min-height: 44px; }
+.form-group label, .modal form label { color: var(--ink); font-weight: 600; }
+.radio-card input:checked + .radio-content {
+  border-color: var(--brand); background: var(--surface-soft); color: var(--brand-dark);
+  box-shadow: 0 0 0 3px rgba(23,107,135,0.12);
+}
+.sort-bar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+.sort-bar select { width: auto; }
+.results-count { color: var(--muted); margin: 0.85rem 0 1rem; font-weight: 600; }
+.category-chip { border-radius: 999px; }
+.category-chip:hover, .category-chip.active { border-color: var(--brand); background: var(--surface-soft); color: var(--brand-dark); }
+
+/* Modals & toasts */
+.modal-overlay { backdrop-filter: blur(4px); background: rgba(24, 42, 51, 0.55); }
+.modal { border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); border: 1px solid var(--border); }
+.modal-close { min-width: 44px; min-height: 44px; border-radius: 999px; }
+.toast { border-radius: 0.8rem; border-left: 4px solid var(--accent); box-shadow: var(--shadow-lift); }
+
+/* Responsive — collapse nav before it crowds */
+@media (max-width: 1080px) {
+  .filter-panel { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+  .filter-search { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .hamburger { display: flex; }
+  .nav-container { flex-wrap: wrap; padding-inline: 1rem; }
+  .nav-links {
+    display: none; order: 3; width: 100%; flex-direction: column; gap: 0.25rem;
+    padding: 0.75rem 0 0.25rem; border-top: 1px solid var(--border);
+  }
+  .nav-links.active { display: flex; }
+  .nav-links .nav-link { min-height: 44px; display: flex; align-items: center; padding-inline: 0.9rem; }
+  .nav-auth { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .filter-panel { grid-template-columns: 1fr; }
+  .page-header .btn { width: 100%; }
+  .dashboard-stats { grid-template-columns: 1fr 1fr; }
+  .exchange-grid { grid-template-columns: 1fr; }
+  .modal { width: calc(100vw - 2rem); }
+  .footer-links { gap: 0.2rem 1rem; }
+}

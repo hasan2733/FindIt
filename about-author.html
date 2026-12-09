@@ -11,11 +11,11 @@
     <link rel="manifest" href="site.webmanifest">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="page-about-author">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Primary">
         <div class="nav-container">
-            <a href="index.html" class="nav-brand">
+            <a href="index.html" class="nav-brand" aria-label="FindIt home">
                 <img class="brand-logo" src="assets/logo.svg" alt="" width="34" height="34" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span>
             </a>
             <div class="nav-links" id="navLinks">
@@ -27,7 +27,7 @@
                 <a href="about-author.html" class="nav-link active" aria-current="page">About Author</a>
             </div>
             <div class="nav-auth" id="navAuth"></div>
-            <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks" aria-label="Menu">
+            <button class="hamburger" id="hamburger" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
                 <span></span><span></span><span></span>
             </button>
         </div>
@@ -96,7 +96,7 @@
             <p>Report it in a minute, or browse what has already been found.</p>
             <div class="author-cta-buttons">
                 <a href="report.html?type=lost" class="btn btn-secondary btn-lg">Report Lost Item</a>
-                <a href="explore.html" class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,0.7);">Explore Items</a>
+                <a href="explore.html" class="btn btn-outline btn-lg author-cta-outline">Explore Items</a>
             </div>
         </section>
     </main>
@@ -104,20 +104,20 @@
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="30" height="30" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></div>
-            <div class="footer-links">
+            <nav class="footer-links" aria-label="Footer">
                 <a href="index.html">Home</a>
                 <a href="explore.html">Explore</a>
                 <a href="report.html">Report</a>
                 <a href="dashboard.html">Dashboard</a>
                 <a href="safe-exchange.html">Safe Exchange</a>
                 <a href="about-author.html" class="author-link">About Author</a>
-            </div>
+            </nav>
         </div>
-        <div class="footer-bottom"><p>&copy; 2026 FindIt. Built by <a href="about-author.html" style="color:#f4c48d;font-weight:700;">Abid Hasan</a>.</p></div>
+        <div class="footer-bottom"><p>&copy; 2026 FindIt. Built by <a href="about-author.html" class="author-link">Abid Hasan</a>.</p></div>
     </footer>
 
     <div class="modal-overlay" id="authModal">
-        <div class="modal auth-modal">
+        <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
             <button class="modal-close" aria-label="Close dialog" id="authModalClose">Close</button>
             <h2 id="authModalTitle">Welcome to FindIt</h2>
             <p class="modal-subtitle" id="authModalSubtitle">Sign in to report items and track your activity.</p>
@@ -136,7 +136,7 @@
         </div>
     </div>
 
-    <div class="toast-container" id="toastContainer"></div>
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>
