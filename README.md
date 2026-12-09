@@ -1,5 +1,9 @@
 # FindIt
 
+<p align="center"><img src="assets/logo.svg" alt="FindIt logo" width="96" height="96"></p>
+
+<p align="center"><strong>Lost something? Found something? Let's get it back to its owner.</strong></p>
+
 ![JavaScript](https://img.shields.io/badge/JavaScript-49.1%25-f7df1e?style=for-the-badge)
 ![HTML](https://img.shields.io/badge/HTML-28.4%25-e34c26?style=for-the-badge)
 ![CSS](https://img.shields.io/badge/CSS-22.5%25-563d7c?style=for-the-badge)
@@ -82,6 +86,9 @@ No backend stack has been implemented, including:
 
 ```text
 FindIt/
+├── assets/
+│   ├── logo.svg
+│   └── favicon.svg
 ├── css/
 │   └── style.css
 ├── images/
@@ -101,6 +108,7 @@ FindIt/
 ├── index.html
 ├── report.html
 ├── safe-exchange.html
+├── site.webmanifest
 ├── README.md
 ├── .gitignore
 └── LICENSE (if present)

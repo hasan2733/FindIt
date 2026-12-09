@@ -4,13 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FindIt — Smart Lost & Found Platform</title>
+        <meta name="description" content="FindIt — a smart lost & found platform to report lost or found items, explore listings, and coordinate safe exchanges.">
+    <meta name="theme-color" content="#176b87">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/logo.svg">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <nav class="navbar">
         <div class="nav-container">
             <a href="index.html" class="nav-brand">
-                <span>Find<span class="brand-accent">It</span></span>
+                <img class="brand-logo" src="assets/logo.svg" alt="" width="34" height="34" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span>
             </a>
             <div class="nav-links" id="navLinks">
                 <a href="index.html" class="nav-link active">Home</a>
@@ -20,15 +26,16 @@
                 <a href="safe-exchange.html" class="nav-link">Safe Exchange</a>
             </div>
             <div class="nav-auth" id="navAuth"></div>
-            <button class="hamburger" id="hamburger" aria-label="Menu">
+            <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks" aria-label="Menu">
                 <span></span><span></span><span></span>
             </button>
         </div>
     </nav>
 
-    <section class="hero">
+    <section class="hero" id="main-content">
         <div class="hero-bg-pattern"></div>
         <div class="hero-content">
+            <p class="hero-badge">Campus lost &amp; found, made simple</p>
             <h1 class="hero-title">Lost something?<br>
                 <span class="hero-highlight">Found something?</span>
             </h1>
@@ -38,8 +45,9 @@
                 <a href="report.html?type=found" class="btn btn-secondary btn-lg">Report Found Item</a>
             </div>
             <div class="hero-search">
-                <input type="text" id="heroSearchInput" placeholder='Search "black wallet"' class="hero-search-input">
-                <button class="btn btn-search" id="heroSearchBtn">Search</button>
+                <label class="sr-only" for="heroSearchInput">Search lost and found items</label>
+                <input type="search" id="heroSearchInput" aria-label="Search lost and found items" placeholder='Search "black wallet"' class="hero-search-input">
+                <button type="button" class="btn btn-search" id="heroSearchBtn">Search</button>
             </div>
         </div>
     </section>
@@ -57,10 +65,10 @@
         <h2 class="section-title">How It Works</h2>
         <p class="section-subtitle">Our smart platform does more than just list items — it finds matches.</p>
         <div class="steps-grid">
-            <div class="step-card"><div class="step-number">01</div><div class="step-icon">Report</div><h3>Report</h3><p>Post details about the item you lost or found.</p></div>
-            <div class="step-card"><div class="step-number">02</div><div class="step-icon">Match</div><h3>Find Matches</h3><p>Our matching system identifies potential matches.</p></div>
-            <div class="step-card"><div class="step-number">03</div><div class="step-icon">Verify</div><h3>Verify Ownership</h3><p>Claimants answer verification questions.</p></div>
-            <div class="step-card"><div class="step-number">04</div><div class="step-icon">Return</div><h3>Return Item</h3><p>Connect safely and complete the return.</p></div>
+            <div class="step-card"><div class="step-number">01</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div><h3>Report</h3><p>Post details about the item you lost or found.</p></div>
+            <div class="step-card"><div class="step-number">02</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h3>Find Matches</h3><p>Our matching system identifies potential matches.</p></div>
+            <div class="step-card"><div class="step-number">03</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/></svg></div><h3>Verify Ownership</h3><p>Claimants answer verification questions.</p></div>
+            <div class="step-card"><div class="step-number">04</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Return Item</h3><p>Connect safely and complete the return.</p></div>
         </div>
     </section>
 
@@ -68,24 +76,24 @@
         <h2 class="section-title">Browse by Category</h2>
         <p class="section-subtitle">Quickly find items in a specific category</p>
         <div class="category-chips">
-            <span class="category-chip" data-category="Electronics">Electronics</span>
-            <span class="category-chip" data-category="Documents">Documents</span>
-            <span class="category-chip" data-category="Accessories">Accessories</span>
-            <span class="category-chip" data-category="Bags">Bags</span>
-            <span class="category-chip" data-category="Keys">Keys</span>
-            <span class="category-chip" data-category="Other">Other</span>
+            <button type="button" class="category-chip" data-category="Electronics">Electronics</button>
+            <button type="button" class="category-chip" data-category="Documents">Documents</button>
+            <button type="button" class="category-chip" data-category="Accessories">Accessories</button>
+            <button type="button" class="category-chip" data-category="Bags">Bags</button>
+            <button type="button" class="category-chip" data-category="Keys">Keys</button>
+            <button type="button" class="category-chip" data-category="Other">Other</button>
         </div>
     </section>
 
     <section class="recent-section">
         <h2 class="section-title">Recent Lost Items</h2>
-        <div class="items-grid" id="recentLostGrid"><p class="loading-placeholder">Loading items...</p></div>
+        <div class="items-grid" id="recentLostGrid"><p class="loading-placeholder" role="status">Loading items...</p></div>
         <div style="text-align:center; margin-top:1.5rem;"><a href="explore.html?filter=lost" class="btn btn-outline">View All Lost Items →</a></div>
     </section>
 
     <section class="recent-section" style="margin-top:3rem;">
         <h2 class="section-title">Recently Found Items</h2>
-        <div class="items-grid" id="recentFoundGrid"><p class="loading-placeholder">Loading items...</p></div>
+        <div class="items-grid" id="recentFoundGrid"><p class="loading-placeholder" role="status">Loading items...</p></div>
         <div style="text-align:center; margin-top:1.5rem;"><a href="explore.html?filter=found" class="btn btn-outline">View All Found Items →</a></div>
     </section>
 
@@ -97,7 +105,7 @@
 
     <section class="success-section">
         <h2 class="section-title">Successfully Returned</h2>
-        <div class="success-stories" id="successStories"><p class="loading-placeholder">Loading success stories...</p></div>
+        <div class="success-stories" id="successStories"><p class="loading-placeholder" role="status">Loading success stories...</p></div>
     </section>
 
     <section class="faq-section">
@@ -123,7 +131,7 @@
 
     <footer class="footer">
         <div class="footer-content">
-            <div class="footer-brand"><span>Find<span class="brand-accent">It</span></span></div>
+            <div class="footer-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="30" height="30" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></div>
             <div class="footer-links">
                 <a href="index.html">Home</a>
                 <a href="explore.html">Explore</a>
@@ -138,7 +146,7 @@
 
     <div class="modal-overlay" id="authModal">
         <div class="modal auth-modal">
-            <button class="modal-close" id="authModalClose">Close</button>
+            <button class="modal-close" aria-label="Close dialog" id="authModalClose">Close</button>
             <h2 id="authModalTitle">Welcome to FindIt</h2>
             <p class="modal-subtitle" id="authModalSubtitle">Sign in to report items and track your activity.</p>
             <form id="authForm">
@@ -159,7 +167,7 @@
     <!-- Safe Exchange Contact Modal -->
     <div class="modal-overlay" id="contactModal">
         <div class="modal safe-exchange-modal">
-            <button class="modal-close" id="contactModalClose">Close</button>
+            <button class="modal-close" aria-label="Close dialog" id="contactModalClose">Close</button>
             <h2>Safe Exchange</h2>
             <p class="modal-subtitle">We will contact the finder for you.</p>
             <div id="contact-modal-body">

@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard — FindIt</title>
+        <meta name="description" content="FindIt — a smart lost & found platform to report lost or found items, explore listings, and coordinate safe exchanges.">
+    <meta name="theme-color" content="#176b87">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/logo.svg">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <nav class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="nav-brand"><span>Find<span class="brand-accent">It</span></span></a>
+            <a href="index.html" class="nav-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="34" height="34" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></a>
             <div class="nav-links" id="navLinks">
                 <a href="index.html" class="nav-link">Home</a>
                 <a href="explore.html" class="nav-link">Explore</a>
@@ -18,35 +24,35 @@
                 <a href="safe-exchange.html" class="nav-link">Safe Exchange</a>
             </div>
             <div class="nav-auth" id="navAuth"></div>
-            <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+            <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><span></span><span></span><span></span></button>
         </div>
     </nav>
 
-    <main class="dashboard-main">
+    <main class="dashboard-main" id="main-content">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
             <h1 class="page-title" style="margin-bottom:0;">Account Dashboard</h1>
             <button type="button" class="btn btn-outline" id="resetDemoDataBtn">Reset demo data</button>
         </div>
-        <div class="dashboard-stats" id="dashboardStats"><p class="loading-placeholder">Loading stats...</p></div>
+        <div class="dashboard-stats" id="dashboardStats"><p class="loading-placeholder" role="status">Loading stats...</p></div>
         <div class="dashboard-sections">
             <div class="dashboard-column">
                 <h2>My Lost Items</h2>
-                <div id="myLostItems"><p class="loading-placeholder">Loading...</p></div>
+                <div id="myLostItems"><p class="loading-placeholder" role="status">Loading...</p></div>
             </div>
             <div class="dashboard-column">
                 <h2>My Found Items</h2>
-                <div id="myFoundItems"><p class="loading-placeholder">Loading...</p></div>
+                <div id="myFoundItems"><p class="loading-placeholder" role="status">Loading...</p></div>
             </div>
             <div class="dashboard-column">
                 <h2>Claim Requests</h2>
-                <div id="claimRequests"><p class="loading-placeholder">Loading...</p></div>
+                <div id="claimRequests"><p class="loading-placeholder" role="status">Loading...</p></div>
             </div>
         </div>
     </main>
 
     <footer class="footer">
         <div class="footer-content">
-            <div class="footer-brand"><span>Find<span class="brand-accent">It</span></span></div>
+            <div class="footer-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="30" height="30" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></div>
             <div class="footer-links">
                 <a href="index.html">Home</a>
                 <a href="explore.html">Explore</a>
@@ -61,7 +67,7 @@
 
     <div class="modal-overlay" id="authModal">
         <div class="modal auth-modal">
-            <button class="modal-close" id="authModalClose">Close</button>
+            <button class="modal-close" aria-label="Close dialog" id="authModalClose">Close</button>
             <h2 id="authModalTitle">Welcome to FindIt</h2>
             <p class="modal-subtitle" id="authModalSubtitle">Sign in to report items and track your activity.</p>
             <form id="authForm">

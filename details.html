@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Item Details — FindIt</title>
+        <meta name="description" content="FindIt — a smart lost & found platform to report lost or found items, explore listings, and coordinate safe exchanges.">
+    <meta name="theme-color" content="#176b87">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/logo.svg">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <nav class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="nav-brand"><span>Find<span class="brand-accent">It</span></span></a>
+            <a href="index.html" class="nav-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="34" height="34" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></a>
             <div class="nav-links" id="navLinks">
                 <a href="index.html" class="nav-link">Home</a>
                 <a href="explore.html" class="nav-link">Explore</a>
@@ -17,19 +23,19 @@
                 <a href="dashboard.html" class="nav-link">Dashboard</a>
             </div>
             <div class="nav-auth" id="navAuth"></div>
-            <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+            <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><span></span><span></span><span></span></button>
         </div>
     </nav>
 
-    <main class="details-main">
+    <main class="details-main" id="main-content">
         <div id="itemDetailsContainer">
-            <p class="loading-placeholder">Loading item details...</p>
+            <p class="loading-placeholder" role="status">Loading item details...</p>
         </div>
     </main>
 
     <footer class="footer">
         <div class="footer-content">
-            <div class="footer-brand"><span>Find<span class="brand-accent">It</span></span></div>
+            <div class="footer-brand"><img class="brand-logo" src="assets/logo.svg" alt="" width="30" height="30" aria-hidden="true"><span>Find<span class="brand-accent">It</span></span></div>
             <div class="footer-links">
                 <a href="index.html">Home</a>
                 <a href="explore.html">Explore</a>
@@ -43,7 +49,7 @@
 
     <div class="modal-overlay" id="authModal">
         <div class="modal auth-modal">
-            <button class="modal-close" id="authModalClose">Close</button>
+            <button class="modal-close" aria-label="Close dialog" id="authModalClose">Close</button>
             <h2 id="authModalTitle">Welcome to FindIt</h2>
             <p class="modal-subtitle" id="authModalSubtitle">Sign in to report items and track your activity.</p>
             <form id="authForm">
@@ -64,7 +70,7 @@
     <!-- Verification Modal -->
     <div class="modal-overlay" id="verifyModal">
         <div class="modal">
-            <button class="modal-close" id="verifyModalClose">Close</button>
+            <button class="modal-close" aria-label="Close dialog" id="verifyModalClose">Close</button>
             <h2>Ownership Verification</h2>
             <p>Before claiming this item, please answer the following questions to prove ownership.</p>
             <form id="verificationForm">
@@ -84,7 +90,7 @@
     <!-- Safe Exchange Contact Modal -->
     <div class="modal-overlay" id="contactModal">
         <div class="modal safe-exchange-modal">
-            <button class="modal-close" id="contactModalClose">Close</button>
+            <button class="modal-close" aria-label="Close dialog" id="contactModalClose">Close</button>
             <h2>Safe Exchange</h2>
             <p class="modal-subtitle">We will contact the finder for you.</p>
             <div id="contact-modal-body">
