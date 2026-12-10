@@ -1,37 +1,72 @@
-# FindIt
+<p align="center">
+  <img src="docs/banner.svg" alt="FindIt — Smart Lost and Found Platform" width="100%">
+</p>
 
-<p align="center"><img src="assets/logo.svg" alt="FindIt logo" width="96" height="96"></p>
+<p align="center">
+  <strong>Lost something? Found something? Let's get it back to its owner.</strong>
+</p>
 
-<p align="center"><strong>Lost something? Found something? Let's get it back to its owner.</strong></p>
+<p align="center">
+  <a href="https://hasan2733.github.io/FindIt/"><img src="https://img.shields.io/badge/Live%20Demo-Open%20FindIt-0f766e?style=for-the-badge" alt="Open the live FindIt demo"></a>
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/GitHub%20Pages-Live-222222?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages">
+</p>
 
-![JavaScript](https://img.shields.io/badge/JavaScript-49.1%25-f7df1e?style=for-the-badge)
-![HTML](https://img.shields.io/badge/HTML-28.4%25-e34c26?style=for-the-badge)
-![CSS](https://img.shields.io/badge/CSS-22.5%25-563d7c?style=for-the-badge)
+<p align="center">
+  <img src="images/ai-generated-findit-illustration.svg" alt="AI-generated FindIt illustration — not a real screenshot" width="88%">
+</p>
 
-FindIt is a front-end prototype for a campus and community lost-and-found platform. The app allows users to report lost or found items, explore listings, search for matches, review item details, and coordinate safe exchanges.
-
-## Live Demo
-
-🚀 **[Try FindIt Live](https://findit-lost-n-found.vercel.app/)**
-
-## Overview
-
-This repository is designed as a static web application UI demo. It focuses on the product experience and client-side interactions rather than a real backend system. It is ideal for showcasing a lost-and-found product flow or prototyping user interactions.
-
-## Important Note
-
-This project is a frontend-only web app. It does not include a real backend, database, authentication system, or API integration. All content is simulated and stored in the browser using `localStorage`.
-
-Because of this, the project should be treated as a UI prototype or concept demo, not a production-ready full-stack application.
+<p align="center"><em>AI-generated illustration — not a real screenshot.</em></p>
 
 ---
 
-## Demo Login Credentials
+## ✨ Overview
 
-You can test the app using any of these demo accounts:
+**FindIt** is a premium front-end demo of a campus and community lost-and-found platform. It helps people report lost or found items, explore listings, discover possible matches, verify ownership, and coordinate a safe return.
+
+> **Live demo:** https://hasan2733.github.io/FindIt/
+
+## 🚀 Highlights
+
+- 🏠 **Home** — search, categories, recent lost/found items, active locations, and returned-item stories
+- 🔎 **Explore** — browse and filter lost and found listings
+- 📝 **Report** — submit a lost or found item with useful details
+- 🎯 **Smart matching demo** — compares category, color, location, date, and description keywords; matches scoring **40% or higher** are flagged as potential matches
+- ✅ **Ownership verification** — claimants answer questions about the item's brand and unique features
+- 📊 **Dashboard** — activity overview with a reset-demo-data option
+- 🤝 **Safe Exchange** — guidance for completing the return safely
+- 👤 **About the Author** — project author profile and links
+- 📱 **Responsive UI** — consistent navigation, cards, buttons, logo, and favicon across all pages
+
+## 🧭 Pages
+
+| Page | Purpose | Live link |
+| --- | --- | --- |
+| Home | Discover items, categories, locations, and success stories | [Open](https://hasan2733.github.io/FindIt/) |
+| Explore | Browse and filter lost/found listings | [Open](https://hasan2733.github.io/FindIt/explore.html) |
+| Report | Report a lost or found item | [Open](https://hasan2733.github.io/FindIt/report.html) |
+| Item Details | Review an item, match score, and claim flow | [Open](https://hasan2733.github.io/FindIt/details.html) |
+| Dashboard | View demo activity and reset demo data | [Open](https://hasan2733.github.io/FindIt/dashboard.html) |
+| Safe Exchange | Follow safe meetup and return guidance | [Open](https://hasan2733.github.io/FindIt/safe-exchange.html) |
+| About the Author | Meet the author behind FindIt | [Open](https://hasan2733.github.io/FindIt/about-author.html) |
+
+## 🔄 How It Works
+
+1. **Report** — post details about an item you lost or found.
+2. **Find matches** — FindIt compares item details and highlights potential matches.
+3. **Verify ownership** — the claimant answers verification questions.
+4. **Return safely** — connect and complete the exchange using the Safe Exchange guidance.
+
+Browsing and searching are available without signing in. Reporting an item uses the demo account flow.
+
+## 🧪 Demo Accounts
+
+Use any of these sample accounts in the demo:
 
 | Email | Password | Name |
-|-------|----------|------|
+| --- | --- | --- |
 | john@campus.edu | password | John Doe |
 | jane@campus.edu | password | Jane Smith |
 | ali@campus.edu | password | Ali Khan |
@@ -39,59 +74,59 @@ You can test the app using any of these demo accounts:
 | sarah@campus.edu | password | Sarah Khan |
 | olivia@campus.edu | password | Olivia Smith |
 
-All demo accounts use the password: **`password`**
+## ⚠️ Demo Data & Limitations
 
----
+FindIt is currently a **front-end prototype**, not a production full-stack service.
 
-## Key Features
+- There is no real backend, database, authentication server, or API integration yet.
+- Demo users, items, claims, and activity are simulated in the browser with `localStorage`.
+- Data is not shared across devices or browsers and may disappear when browser storage is cleared.
+- Do not enter real passwords or sensitive personal information into the demo.
 
-- Home page with search, stats, and featured listings
-- Explore page for browsing and filtering lost/found items
-- Report page for submitting new item reports
-- Item details page with match scoring and claim flow
-- Dashboard for activity and analytics overview
-- Safe exchange page with guidance for secure meetups
-- Client-side filtering, searching, and simulated matching logic
-
----
-
-## Tech Stack
-
-This project uses:
+## 🛠️ Tech Stack
 
 - HTML5
 - CSS3
 - JavaScript
-- Browser local storage (`localStorage`)
+- Browser `localStorage`
+- GitHub Pages
 
-Language composition in this repository:
+## ▶️ Run Locally
 
-- JavaScript: 49.1%
-- HTML: 28.4%
-- CSS: 22.5%
+Clone the repository:
 
-No backend stack has been implemented, including:
+```bash
+git clone https://github.com/hasan2733/FindIt.git
+cd FindIt
+```
 
-- Node.js / Express
-- Python / Django / Flask
-- PHP / Laravel
-- MongoDB / MySQL / PostgreSQL
-- Firebase / Supabase
-- Authentication server
-- REST API service
+Start a local static server:
 
----
+```bash
+python -m http.server 8000
+```
 
-## Project Structure
+Then open:
+
+```text
+http://localhost:8000
+```
+
+You can also open `index.html` directly in a browser, although a local server gives the most reliable demo experience.
+
+## 🗂️ Project Structure
 
 ```text
 FindIt/
 ├── assets/
-│   ├── logo.svg
-│   └── favicon.svg
+│   ├── favicon.svg
+│   └── logo.svg
 ├── css/
 │   └── style.css
+├── docs/
+│   └── banner.svg
 ├── images/
+│   ├── ai-generated-findit-illustration.svg
 │   └── demo item visuals
 ├── js/
 │   ├── app.js
@@ -102,6 +137,7 @@ FindIt/
 │   ├── index.js
 │   ├── report.js
 │   └── safe-exchange.js
+├── about-author.html
 ├── dashboard.html
 ├── details.html
 ├── explore.html
@@ -109,114 +145,29 @@ FindIt/
 ├── report.html
 ├── safe-exchange.html
 ├── site.webmanifest
-├── README.md
-├── .gitignore
-└── LICENSE (if present)
+└── README.md
 ```
 
----
+## 🌱 Future Direction
 
-## How It Works
+A production version could add:
 
-When the app loads in a browser:
+- Real authentication and authorization
+- Server-side database and API endpoints
+- Real image uploads and storage
+- Admin moderation
+- Notifications for new matches and claims
+- Stronger location and identity verification
 
-1. The HTML pages load the required CSS and JavaScript assets.
-2. JavaScript initializes sample item data and UI state.
-3. The app reads and writes data in the browser through `localStorage`.
-4. Users can browse listings, report items, and explore match scenarios without a server.
+## 👨‍💻 Author
 
----
+**Abid Hasan** — fourth-year CSE student at Southeast University, building practical software and open-source tools.
 
-## How to Run Locally
+- Portfolio: https://abidhasan27.me
+- GitHub: https://github.com/hasan2733
+- LinkedIn: https://www.linkedin.com/in/abid-hasan-592083282
+- About the Author page: https://hasan2733.github.io/FindIt/about-author.html
 
-### Option 1: Open directly in the browser
+## 📄 License
 
-Open `index.html` in your browser.
-
-### Option 2: Use a local static server
-
-```bash
-cd FindIt
-python -m http.server 8000
-```
-
-Then visit:
-
-```text
-http://localhost:8000
-```
-
----
-
-## Data Storage Behavior
-
-The app stores demo data in the browser, including:
-
-- Users
-- Lost/found item records
-- Claims
-- Safe exchange activity
-
-This means:
-
-- Data is not shared across devices
-- Data is not backed by a real server
-- Data may be cleared when browser storage is reset
-
-This is expected behavior for a frontend prototype.
-
----
-
-## Backend Status
-
-This project does not currently include any backend implementation.
-
-Planned backend features for a production version could include:
-
-- User authentication and authorization
-- Server-side database storage
-- API endpoints for items, users, and claims
-- Real image upload and storage
-- Admin moderation tools
-- Notification systems
-- Geographic validation and location services
-
----
-
-## Use Cases
-
-This project works well for:
-
-- UI/UX demonstrations
-- Front-end portfolio work
-- Academic project showcases
-- Prototyping a lost-and-found product flow
-- Design concept presentations
-
----
-
-## Future Enhancements
-
-Possible next steps for the project include:
-
-- Building a Node.js/Express backend
-- Adding a real database such as MongoDB or PostgreSQL
-- Implementing login/signup with JWT or session-based auth
-- Creating a REST API for item management
-- Supporting actual image uploads
-- Adding real-time notifications and moderation tools
-- Deploying the app as a full-stack product
-
----
-
-## Author
-
-- Abid Hasan
-- SEU CSE
-- [Portfolio](https://abidhasan27.me)
-
----
-
-## License
-
-This repository does not currently specify a license in the README. If you plan to publish or share it publicly, consider adding an open-source license such as MIT.
+No license is currently specified in this repository.
