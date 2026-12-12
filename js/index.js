@@ -105,12 +105,21 @@ function loadSuccessStories() {
     }
 
     items.slice(0, 3).forEach(item => {
-        const div = document.createElement('div');
+        const div = document.createElement('article');
         div.className = 'success-card';
-        const icon = getCategoryIcon(item.category);
+        const thumb = item.photo
+            ? `<span class="success-thumb"><img src="${escapeHtml(item.photo)}" alt="" loading="lazy"><span class="success-check">${CARD_ICONS.check}</span></span>`
+            : `<span class="success-check success-check--standalone">${CARD_ICONS.check}</span>`;
         div.innerHTML = `
-            <h3>${icon} ${item.itemName}</h3>
-            <p>Returned to owner after being reported at ${item.location}.</p>
+            ${thumb}
+            <div class="success-card-body">
+                <h3>${escapeHtml(item.itemName)}</h3>
+                <p>Returned to its owner after being reported at ${escapeHtml(item.location)}.</p>
+                <div class="success-card-meta">
+                    <span class="item-card-category">${getCategoryIcon(item.category)}${escapeHtml(item.category)}</span>
+                    <span class="success-card-date">${escapeHtml(formatCardDate(item.date))}</span>
+                </div>
+            </div>
         `;
         container.appendChild(div);
     });

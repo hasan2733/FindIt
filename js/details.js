@@ -51,9 +51,11 @@ function loadItemDetails(itemId) {
     if (relatedItems.length > 0) {
         relatedHtml = relatedItems.map(r => `
             <div class="related-item">
-                <span>${getCategoryIcon(r.category)}</span>
-                <a href="details.html?id=${r.id}">${r.itemName}</a>
-                <p class="dashboard-item-meta">${r.location} · ${r.type}</p>
+                <span class="related-icon">${getCategoryIcon(r.category)}</span>
+                <div class="related-item-body">
+                    <a href="details.html?id=${encodeURIComponent(r.id)}">${escapeHtml(r.itemName)}</a>
+                    <p class="dashboard-item-meta">${escapeHtml(r.location)} · ${escapeHtml(r.type)}</p>
+                </div>
             </div>
         `).join('');
     } else {

@@ -81,18 +81,20 @@ function renderItemList(containerId, items, type) {
         div.className = 'dashboard-item';
         const statusClass = item.status === 'returned' ? 'returned' : item.type;
         const statusText = item.status === 'returned' ? 'RETURNED' : item.type.toUpperCase();
-        const icon = getCategoryIcon(item.category);
+        const thumb = item.photo
+            ? `<span class="dashboard-thumb"><img src="${escapeHtml(item.photo)}" alt="" loading="lazy"></span>`
+            : `<span class="item-icon">${getCategoryIcon(item.category)}</span>`;
         div.innerHTML = `
-            <div class="dashboard-item-header">
-                <span class="item-icon">${icon}</span>
-                <div>
-                    <strong>${item.itemName}</strong>
+            ${thumb}
+            <div class="dashboard-item-body">
+                <div class="dashboard-item-header">
+                    <strong>${escapeHtml(item.itemName)}</strong>
                     <span class="item-type ${statusClass}">${statusText}</span>
                 </div>
+                <p class="dashboard-item-meta">${CARD_ICONS.pin}<span>${escapeHtml(item.location)} · ${escapeHtml(formatCardDate(item.date))}</span></p>
+                ${item.matchScore ? `<span class="match-badge">${escapeHtml(item.matchScore)}% match</span>` : ''}
             </div>
-            <p class="dashboard-item-meta">${item.location} · ${item.date}</p>
-            ${item.matchScore ? `<span class="match-badge">${item.matchScore}% match</span>` : ''}
-            <a href="details.html?id=${item.id}" class="btn btn-outline btn-sm">View</a>
+            <a href="details.html?id=${encodeURIComponent(item.id)}" class="btn btn-outline btn-sm dashboard-item-btn">View</a>
         `;
         container.appendChild(div);
     });
