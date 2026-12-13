@@ -26,6 +26,10 @@ function loadStats() {
 function animateCounter(elementId, target) {
     const el = document.getElementById(elementId);
     if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = target;
+        return;
+    }
     let current = 0;
     const step = Math.max(1, Math.ceil(target / 20));
     const interval = setInterval(() => {
