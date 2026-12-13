@@ -3036,3 +3036,98 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== DESIGN PASS V6 — frontend-design skill (2026-12-13) =====
+   Plan, grounded in the subject (campus lost & found = noticeboard,
+   claim tags, getting things back):
+   Palette: Lagoon ink #123B4A · FindIt teal #176B87 · Tag amber #F2A541
+            Mist #E8F1F4 · Paper #FCFEFE · Returned green #1E8A5A
+   Type: one system family, roles by weight/tracking only — heavy tight
+         display, regular body, sentence-case labels (no ALL-CAPS chrome).
+   Layout: left-aligned editorial sections; hero as a pinned noticeboard
+           claim tag (dashed stitch frame + perforated edge) — the ONE
+           signature element. Everything else quiet: flat surfaces,
+           hairline borders, shadow only where elevation means something.
+   Removed vs V5: gradient washes as decoration, identical radius/shadow
+   on every card, gradient single-phrase headline, ALL-CAPS eyebrows and
+   stat labels, arrow-appended buttons. Steps keep 01–04 (real sequence). */
+
+body { background: #f4f8fa; }
+.btn-primary, .hero-search .btn-search, .ampm-btn.active,
+.radio-card input:checked + .radio-content, .category-chip:hover,
+.category-chip.active, .pagination button.active, .nav-link.active {
+  background: var(--brand);
+  box-shadow: 0 8px 20px rgba(23, 107, 135, 0.26);
+}
+.btn-primary:hover, .hero-search .btn-search:hover { background: var(--brand-dark); }
+.step-icon { background: var(--brand); box-shadow: none; border-radius: 14px; }
+.stats-banner { background: #123b4a; box-shadow: none; }
+.stat-card { background: transparent; border: none; border-left: 2px solid rgba(242, 165, 65, 0.75); border-radius: 0; text-align: left; padding-left: 1.3rem; backdrop-filter: none; }
+.stat-card:hover { background: rgba(255,255,255,0.05); transform: none; box-shadow: none; }
+.stat-label { text-transform: none; letter-spacing: 0; font-size: 0.95rem; font-weight: 600; color: #bcd3dd; }
+.tips-sidebar { background: #123b4a; box-shadow: none; }
+.author-cta { background: #123b4a; box-shadow: none; }
+.footer { background: #102e3a; }
+.match-score { background: #1e8a5a; box-shadow: none; }
+.author-hero, .author-teaser-card, .report-form, .item-detail-card,
+.exchange-card, .step-card, .dash-stat, .dashboard-column, .related-items {
+  background: #fcfeff;
+  box-shadow: 0 1px 2px rgba(18, 59, 74, 0.05);
+}
+.item-card, .success-card { box-shadow: 0 1px 2px rgba(18, 59, 74, 0.05); }
+.item-card:hover, .step-card:hover, .exchange-card:hover, .dash-stat:hover,
+.author-link-card:hover, .author-project:hover, .success-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(18, 59, 74, 0.12);
+}
+.author-eyebrow, .hero-badge { text-transform: none; letter-spacing: 0.01em; }
+.step-number { letter-spacing: 0.04em; color: #c96a12; }
+
+/* Left-aligned editorial sections */
+.section-title, .section-subtitle { text-align: left; }
+.section-subtitle { margin-inline: 0; }
+.category-chips { justify-content: flex-start; }
+.section-cta { text-align: left; }
+.how-it-works .section-title, .category-section .section-title { max-width: 22ch; }
+
+/* Signature: hero as a pinned claim tag on the campus noticeboard */
+.hero {
+  background:
+    radial-gradient(rgba(23, 107, 135, 0.16) 1.4px, transparent 1.5px),
+    linear-gradient(160deg, #eef5f8 0%, #e2eef3 100%);
+  background-size: 24px 24px, 100% 100%;
+  padding-bottom: clamp(4.2rem, 8vw, 6rem);
+}
+.hero-bg-pattern { display: none; }
+.hero::before {
+  content: ""; position: absolute; inset: clamp(0.9rem, 2.5vw, 1.6rem);
+  border: 2px dashed rgba(23, 107, 135, 0.38); border-radius: 1.6rem;
+  pointer-events: none;
+}
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 18px;
+  background: radial-gradient(circle at 12px 18px, #f4f8fa 11px, transparent 12px);
+  background-size: 36px 18px; background-repeat: repeat-x;
+  pointer-events: none;
+}
+.hero-content { text-align: left; max-width: 880px; margin-inline: auto; padding-inline: clamp(0.6rem, 3vw, 2rem); }
+.hero-badge {
+  background: #fff; border: 1.5px solid rgba(23,107,135,0.35);
+  box-shadow: 3px 3px 0 rgba(242, 165, 65, 0.85);
+  transform: rotate(-1.2deg);
+}
+.hero-title { color: #123b4a; }
+.hero-highlight { background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--brand); }
+.hero-subtitle { margin-inline: 0; max-width: 54ch; }
+.hero-buttons { justify-content: flex-start; }
+.hero-search { margin-inline: 0; box-shadow: 0 14px 34px rgba(18, 59, 74, 0.14); }
+@media (max-width: 640px) {
+  .hero-content { text-align: left; }
+  .hero-search { margin-inline: 0; }
+  .stat-card { padding-left: 1rem; }
+}
+
+/* Clock: amber minute hand ties the picker to the claim-tag palette */
+.clock-svg .clock-hand.minute { stroke: #d97706; }
+.clock-svg .clock-hand.hour { stroke: #123b4a; }
+.clock-svg .clock-center-dot { fill: #f2a541; stroke: #123b4a; }
