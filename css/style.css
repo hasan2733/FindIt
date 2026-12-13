@@ -3131,3 +3131,23 @@ body { background: #f4f8fa; }
 .clock-svg .clock-hand.minute { stroke: #d97706; }
 .clock-svg .clock-hand.hour { stroke: #123b4a; }
 .clock-svg .clock-center-dot { fill: #f2a541; stroke: #123b4a; }
+
+/* ===== IMAGE SAFETY FIX (2026-12-13) =====
+   Root cause of the stretched photo strip on index: the new author
+   <img width=1280 height=960> shipped in HTML while a cached older
+   stylesheet (without .author-photo rules) was still in use, so the
+   image rendered at attribute height inside the small avatar box.
+   Fixes: small width/height attributes in markup, cache-busted CSS/JS
+   URLs on every page, and these guards so no image can ever stretch
+   or overflow its container again. */
+img { max-width: 100%; height: auto; }
+.author-avatar { position: relative; overflow: hidden; flex: none; }
+.author-photo {
+  position: absolute; inset: 3px;
+  width: calc(100% - 6px); height: calc(100% - 6px);
+  max-width: none; object-fit: cover; object-position: 68% 28%;
+}
+.item-card-photo, .success-thumb img, .dashboard-thumb img { height: 100%; }
+.detail-photo { width: 100%; max-height: 340px; object-fit: cover; }
+.brand-logo { width: 34px; height: 34px; object-fit: contain; }
+.footer .brand-logo { width: 30px; height: 30px; }
