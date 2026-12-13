@@ -1,4 +1,7 @@
 // report.js - Report item page functionality
+// Premium overhaul 2026-12-13: fixed clock (12h mapping, AM/PM toggle,
+// starts at current time, smooth drag), photo stored as a resized data URL,
+// matching runs for found reports too, full validation, double-submit guard.
 
 document.addEventListener('DOMContentLoaded', function() {
     const user = getCurrentUser();
@@ -21,94 +24,187 @@ document.addEventListener('DOMContentLoaded', function() {
         const mm = String(today.getMonth() + 1).padStart(2, '0');
         const dd = String(today.getDate()).padStart(2, '0');
         dateInput.max = `${yyyy}-${mm}-${dd}`;
+        if (!dateInput.value) dateInput.value = `${yyyy}-${mm}-${dd}`;
+        dateInput.addEventListener('change', () => validateField('date'));
     }
 
     setupFormValidation();
     setupPhotoPreview();
     setupCharCounter();
-    initializeClockPicker();
+    const resetClock = initializeClockPicker();
 
     const form = document.getElementById('reportForm');
-    form.addEventListener('submit', function(e) {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    let submitting = false;
+
+    form.addEventListener('submit', async function(e) {
         e.preventDefault();
+        if (submitting) return;
         if (!validateForm()) return;
 
-        const user = getCurrentUser();
-        if (!user) {
+        const currentUser = getCurrentUser();
+        if (!currentUser) {
             showToast('Please login first.');
             return;
         }
 
-        const reportType = document.querySelector('input[name="reportType"]:checked').value;
-        const itemName = document.getElementById('itemName').value.trim();
-        const category = document.getElementById('category').value;
-        const description = document.getElementById('description').value.trim();
-        const location = document.getElementById('location').value;
-        const date = document.getElementById('date').value;
-        const time = document.getElementById('time').value;
-        const color = document.getElementById('color').value.trim();
-        const brand = document.getElementById('brand').value.trim();
-        const uniqueFeatures = document.getElementById('uniqueFeatures').value.trim();
-        const photo = document.getElementById('photo').files[0];
-        const contactPref = document.getElementById('contactPref').value;
-        const identifiable = document.getElementById('identifiable').value.trim();
-
-        const newItem = {
-            id: 'item' + Date.now(),
-            type: reportType,
-            itemName,
-            category,
-            description,
-            location,
-            date,
-            time,
-            color,
-            brand,
-            uniqueFeatures,
-            contactPref,
-            identifiable,
-            photo: photo ? photo.name : null,
-            status: reportType,
-            userId: user.id,
-            createdAt: new Date().toISOString(),
-            matchScore: null
-        };
-
-        const items = getItems();
-        items.push(newItem);
-        setItems(items);
-
-        if (reportType === 'lost') {
-            const matches = findMatchesForItem(newItem, items);
-            if (matches.length > 0) {
-                newItem.bestMatch = matches[0].item.id;
-                newItem.matchScore = matches[0].score;
-                const updatedItems = getItems();
-                const idx = updatedItems.findIndex(i => i.id === newItem.id);
-                if (idx !== -1) {
-                    updatedItems[idx] = newItem;
-                    setItems(updatedItems);
-                }
-                showToast(`Report submitted! We found a potential match (${matches[0].score}%).`);
-            } else {
-                showToast('Report submitted! We will notify you when a match is found.');
-            }
-        } else {
-            showToast('Report submitted successfully!');
+        submitting = true;
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
         }
 
-        form.reset();
-        document.getElementById('photoPreview').classList.remove('visible');
-        document.getElementById('charCount').textContent = '0 / 500';
-        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+        try {
+            const reportType = document.querySelector('input[name="reportType"]:checked').value;
+            const photoFile = document.getElementById('photo').files[0];
+
+            // Store a resized data URL so the photo actually shows on the
+            // card / details / dashboard (previously only the file name was
+            // saved, which rendered as a broken image everywhere).
+            let photoData = null;
+            let photoDropped = false;
+            if (photoFile) {
+                photoData = await processPhoto(photoFile);
+                if (!photoData) photoDropped = true;
+            }
+
+            const newItem = {
+                id: 'item' + Date.now(),
+                type: reportType,
+                itemName: document.getElementById('itemName').value.trim(),
+                category: document.getElementById('category').value,
+                description: document.getElementById('description').value.trim(),
+                location: document.getElementById('location').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                color: document.getElementById('color').value.trim(),
+                brand: document.getElementById('brand').value.trim(),
+                uniqueFeatures: document.getElementById('uniqueFeatures').value.trim(),
+                contactPref: document.getElementById('contactPref').value,
+                identifiable: document.getElementById('identifiable').value.trim(),
+                photo: photoData,
+                status: reportType,
+                userId: currentUser.id,
+                createdAt: new Date().toISOString(),
+                matchScore: null
+            };
+
+            const items = getItems();
+            items.push(newItem);
+
+            // Matching runs both ways: a lost report matches found items,
+            // and a found report matches existing lost items.
+            let matchMessage = '';
+            if (reportType === 'lost') {
+                const matches = findMatchesForItem(newItem, items);
+                if (matches.length > 0) {
+                    newItem.bestMatch = matches[0].item.id;
+                    newItem.matchScore = matches[0].score;
+                    matchMessage = ` We found a potential match (${matches[0].score}%)!`;
+                } else {
+                    matchMessage = ' We will notify you when a match is found.';
+                }
+            } else {
+                const lostMatches = items
+                    .filter(item => item.type === 'lost' && item.status !== 'returned' && item.id !== newItem.id)
+                    .map(lostItem => ({ item: lostItem, score: calculateMatchScore(lostItem, newItem) }))
+                    .filter(match => match.score >= 40)
+                    .sort((a, b) => b.score - a.score);
+                if (lostMatches.length > 0) {
+                    const best = lostMatches[0];
+                    if (!best.item.matchScore || best.score > best.item.matchScore) {
+                        best.item.bestMatch = newItem.id;
+                        best.item.matchScore = best.score;
+                    }
+                    matchMessage = ` This may match a lost report (${best.score}%)!`;
+                }
+            }
+
+            // localStorage quota guard: if the photo makes the save fail,
+            // retry without it instead of losing the whole report.
+            try {
+                setItems(items);
+            } catch (storageError) {
+                newItem.photo = null;
+                photoDropped = true;
+                setItems(items);
+            }
+
+            showToast(`Report submitted!${matchMessage}`);
+            if (photoDropped) {
+                setTimeout(() => showToast('Photo was too large to save, so the report was saved without it.'), 600);
+            }
+
+            form.reset();
+            const preview = document.getElementById('photoPreview');
+            preview.classList.remove('visible');
+            preview.removeAttribute('src');
+            document.getElementById('charCount').textContent = '0 / 500';
+            form.querySelectorAll('.form-group.has-error').forEach(group => group.classList.remove('has-error'));
+            if (typeof resetClock === 'function') resetClock();
+            if (dateInput) {
+                const now = new Date();
+                dateInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            }
+            setTimeout(() => window.location.href = 'dashboard.html', 1200);
+        } catch (error) {
+            submitting = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Report';
+            }
+            showToast('Something went wrong. Please try again.');
+        }
     });
 });
+
+// Resize/compress an uploaded photo to a data URL that fits localStorage.
+function processPhoto(file) {
+    return new Promise((resolve) => {
+        if (!file || !file.type.startsWith('image/')) {
+            resolve(null);
+            return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => resolve(null);
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onerror = () => resolve(null);
+            img.onload = function() {
+                try {
+                    const maxSize = 800;
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    // Still huge (very detailed photo): shrink once more.
+                    if (dataUrl.length > 400000) {
+                        dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+                    }
+                    resolve(dataUrl.length > 600000 ? null : dataUrl);
+                } catch (err) {
+                    resolve(null);
+                }
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
 
 function setupFormValidation() {
     const requiredFields = ['itemName', 'category', 'description', 'location', 'date'];
     requiredFields.forEach(id => {
         const el = document.getElementById(id);
         el.addEventListener('blur', () => validateField(id));
+        el.addEventListener('input', () => {
+            if (el.closest('.form-group').classList.contains('has-error')) validateField(id);
+        });
     });
 }
 
@@ -125,13 +221,11 @@ function validateField(fieldId) {
     }
 
     if (fieldId === 'date' && el.value) {
-        const selectedDate = new Date(el.value + 'T00:00:00');
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        if (selectedDate > today) {
+        const timeValue = document.getElementById('time')?.value || '00:00';
+        const selected = new Date(`${el.value}T${timeValue}:00`);
+        if (!Number.isNaN(selected.getTime()) && selected > new Date()) {
             isValid = false;
-            message = 'Date cannot be in the future.';
+            message = 'Date and time cannot be in the future.';
         }
     }
 
@@ -148,7 +242,17 @@ function validateField(fieldId) {
 
 function validateForm() {
     const fields = ['itemName', 'category', 'description', 'location', 'date'];
-    return fields.every(id => validateField(id));
+    // Validate every field (no short-circuit) so all errors show at once,
+    // then focus the first invalid one.
+    const results = fields.map(id => ({ id, valid: validateField(id) }));
+    const firstInvalid = results.find(result => !result.valid);
+    if (firstInvalid) {
+        const el = document.getElementById(firstInvalid.id);
+        el.focus();
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return false;
+    }
+    return true;
 }
 
 function setupPhotoPreview() {
@@ -159,7 +263,14 @@ function setupPhotoPreview() {
         const file = this.files[0];
         if (!file) {
             preview.classList.remove('visible');
-            preview.src = '';
+            preview.removeAttribute('src');
+            return;
+        }
+        if (!file.type.startsWith('image/')) {
+            showToast('Please choose an image file.');
+            this.value = '';
+            preview.classList.remove('visible');
+            preview.removeAttribute('src');
             return;
         }
 
@@ -179,14 +290,15 @@ function setupCharCounter() {
     textarea.addEventListener('input', () => {
         const len = textarea.value.length;
         counter.textContent = `${len} / 500`;
-        if (len > 500) {
-            textarea.closest('.form-group').classList.add('has-error');
-        } else {
-            textarea.closest('.form-group').classList.remove('has-error');
-        }
+        counter.classList.toggle('near-limit', len > 450);
     });
 }
 
+// ===== Circular clock picker =====
+// One full circle = 12 hours, so the hands land exactly where you click
+// (3 o'clock = 3:15-ish position of the hour hand, minute hand follows).
+// AM/PM is chosen with the toggle pills or by typing "9:41 AM".
+// Starts at the current local time. Returns a reset() function.
 function initializeClockPicker() {
     const clock = document.getElementById('circularClock');
     const hiddenInput = document.getElementById('time');
@@ -194,18 +306,22 @@ function initializeClockPicker() {
     const minuteHand = document.getElementById('clockMinuteHand');
     const digital = document.getElementById('clockDigital');
     const timeEntry = document.getElementById('timeEntry');
+    const amBtn = document.getElementById('amBtn');
+    const pmBtn = document.getElementById('pmBtn');
 
     if (!clock || !hiddenInput || !hourHand || !minuteHand || !digital || !timeEntry) {
-        return;
+        return null;
     }
 
-    let currentMinutes = 0;
-    let visualMinutes = 0;
+    const now = new Date();
+    let currentMinutes = now.getHours() * 60 + now.getMinutes();
+    let visualMinutes = currentMinutes % 720;
     let animationFrameId = null;
+    let dragging = false;
 
     function createClockTicks() {
         const ticks = clock.querySelector('#clockTicks');
-        if (!ticks) return;
+        if (!ticks || ticks.childElementCount > 0) return;
 
         const namespace = 'http://www.w3.org/2000/svg';
         for (let index = 0; index < 60; index += 1) {
@@ -223,34 +339,10 @@ function initializeClockPicker() {
         }
     }
 
-    function applyClockAppearance() {
-        const svgShapes = clock.querySelectorAll('circle, line, text');
-        svgShapes.forEach((shape) => {
-            if (shape.classList.contains('clock-face')) {
-                shape.setAttribute('fill', '#ffffff');
-                shape.setAttribute('stroke', '#176b87');
-            } else if (shape.classList.contains('clock-border')) {
-                shape.setAttribute('fill', 'none');
-                shape.setAttribute('stroke', '#176b87');
-            } else if (shape.classList.contains('clock-tick')) {
-                shape.setAttribute('stroke', '#176b87');
-            } else if (shape.classList.contains('clock-hand')) {
-                shape.setAttribute('stroke', '#176b87');
-            } else if (shape.classList.contains('clock-center-dot')) {
-                shape.setAttribute('fill', '#176b87');
-                shape.setAttribute('stroke', '#176b87');
-            } else if (shape.classList.contains('clock-number')) {
-                shape.setAttribute('fill', '#176b87');
-            }
-        });
-    }
-
     function formatInputTime(minutes) {
         const hour = Math.floor(minutes / 60) % 24;
         const minute = minutes % 60;
-        const normalizedHour = String(hour).padStart(2, '0');
-        const normalizedMinute = String(minute).padStart(2, '0');
-        return `${normalizedHour}:${normalizedMinute}`;
+        return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
     }
 
     function formatDisplayTime(minutes) {
@@ -258,67 +350,73 @@ function initializeClockPicker() {
         const minute = minutes % 60;
         const suffix = hour24 >= 12 ? 'PM' : 'AM';
         const hour12 = ((hour24 + 11) % 12) + 1;
-        return `${String(hour12)}:${String(minute).padStart(2, '0')} ${suffix}`;
+        return `${hour12}:${String(minute).padStart(2, '0')} ${suffix}`;
     }
 
-    function renderClockHands(minutes) {
-        const hour = Math.floor(minutes / 60) % 12;
-        const minute = minutes % 60;
-        const hourAngle = (hour + minute / 60) * 30;
-        const minuteAngle = minute * 6;
-
-        hourHand.setAttribute('x2', String(100 + Math.cos((hourAngle - 90) * Math.PI / 180) * 55));
-        hourHand.setAttribute('y2', String(100 + Math.sin((hourAngle - 90) * Math.PI / 180) * 55));
-        minuteHand.setAttribute('x2', String(100 + Math.cos((minuteAngle - 90) * Math.PI / 180) * 75));
-        minuteHand.setAttribute('y2', String(100 + Math.sin((minuteAngle - 90) * Math.PI / 180) * 75));
+    function renderClockHands(minutes12) {
+        const hourAngle = (minutes12 / 60) * 30;
+        const minuteAngle = (minutes12 % 60) * 6;
+        hourHand.setAttribute('x2', String(100 + Math.cos((hourAngle - 90) * Math.PI / 180) * 52));
+        hourHand.setAttribute('y2', String(100 + Math.sin((hourAngle - 90) * Math.PI / 180) * 52));
+        minuteHand.setAttribute('x2', String(100 + Math.cos((minuteAngle - 90) * Math.PI / 180) * 74));
+        minuteHand.setAttribute('y2', String(100 + Math.sin((minuteAngle - 90) * Math.PI / 180) * 74));
     }
 
-    function updateClockDisplay(minutes, animate = true) {
-        const targetMinutes = ((minutes % 1440) + 1440) % 1440;
+    // Single source of truth: state, hidden input, digital readout, typed
+    // entry, AM/PM pills and ARIA all update together, immediately.
+    function syncClockUI() {
+        hiddenInput.value = formatInputTime(currentMinutes);
+        digital.textContent = formatDisplayTime(currentMinutes);
+        if (document.activeElement !== timeEntry) {
+            timeEntry.value = formatDisplayTime(currentMinutes);
+        }
+        const isPM = currentMinutes >= 720;
+        if (amBtn && pmBtn) {
+            amBtn.classList.toggle('active', !isPM);
+            pmBtn.classList.toggle('active', isPM);
+            amBtn.setAttribute('aria-pressed', String(!isPM));
+            pmBtn.setAttribute('aria-pressed', String(isPM));
+        }
+        clock.setAttribute('aria-valuenow', String(currentMinutes));
+        clock.setAttribute('aria-valuetext', formatDisplayTime(currentMinutes));
+        // Keep the date+time future check honest while the clock moves.
+        const dateGroup = document.getElementById('date')?.closest('.form-group');
+        if (dateGroup && dateGroup.classList.contains('has-error')) validateField('date');
+    }
 
-        if (!animate) {
-            if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-                animationFrameId = null;
-            }
-            visualMinutes = targetMinutes;
-            renderClockHands(targetMinutes);
-            hiddenInput.value = formatInputTime(targetMinutes);
-            digital.textContent = formatDisplayTime(targetMinutes);
-            timeEntry.value = formatDisplayTime(targetMinutes);
+    function setTime(minutes, animate = false) {
+        currentMinutes = ((Math.round(minutes) % 1440) + 1440) % 1440;
+        syncClockUI();
+
+        const targetVisual = currentMinutes % 720;
+        if (!animate || dragging) {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+            visualMinutes = targetVisual;
+            renderClockHands(visualMinutes);
             return;
         }
 
-        const startMinutes = visualMinutes;
-        const delta = ((targetMinutes - startMinutes + 720 + 1440) % 1440) - 720;
-        const duration = 420;
+        const startVisual = visualMinutes;
+        const delta = ((targetVisual - startVisual + 360 + 720) % 720) - 360;
+        const duration = 380;
         const startTime = performance.now();
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
 
-        if (animationFrameId) {
-            cancelAnimationFrame(animationFrameId);
-        }
-
-        function animate(now) {
-            const progress = Math.min((now - startTime) / duration, 1);
+        function animateHands(frameTime) {
+            const progress = Math.min((frameTime - startTime) / duration, 1);
             const eased = 1 - Math.pow(1 - progress, 3);
-            const nextMinutes = startMinutes + delta * eased;
-            visualMinutes = nextMinutes;
-            renderClockHands((nextMinutes + 1440) % 1440);
-
+            visualMinutes = ((startVisual + delta * eased) % 720 + 720) % 720;
+            renderClockHands(visualMinutes);
             if (progress < 1) {
-                animationFrameId = requestAnimationFrame(animate);
-                return;
+                animationFrameId = requestAnimationFrame(animateHands);
+            } else {
+                animationFrameId = null;
+                visualMinutes = targetVisual;
+                renderClockHands(visualMinutes);
             }
-
-            visualMinutes = targetMinutes;
-            renderClockHands(targetMinutes);
-            hiddenInput.value = formatInputTime(targetMinutes);
-            digital.textContent = formatDisplayTime(targetMinutes);
-            timeEntry.value = formatDisplayTime(targetMinutes);
         }
-
-        animationFrameId = requestAnimationFrame(animate);
-        currentMinutes = targetMinutes;
+        animationFrameId = requestAnimationFrame(animateHands);
     }
 
     function getPointerAngle(clientX, clientY) {
@@ -328,33 +426,39 @@ function initializeClockPicker() {
         return (Math.atan2(dy, dx) * 180 / Math.PI + 450) % 360;
     }
 
-    function getTimeFromAngle(angle) {
-        return Math.round(angle / 360 * 1440) % 1440;
+    // Angle -> time on a 12-hour dial, snapped to 5 minutes, keeping the
+    // currently selected AM/PM half of the day.
+    function timeFromPointer(clientX, clientY) {
+        const angle = getPointerAngle(clientX, clientY);
+        const minutes12 = (Math.round((angle / 360 * 720) / 5) * 5) % 720;
+        const halfDayOffset = currentMinutes >= 720 ? 720 : 0;
+        return halfDayOffset + minutes12;
     }
 
     function parseEnteredTime(value) {
-        const match = value.trim().match(/^(\d{1,2}):([0-5]\d)\s*(AM|PM)$/i);
+        const match = value.trim().match(/^(\d{1,2})(?::([0-5]\d))?\s*(AM|PM)$/i);
         if (!match) return null;
-
         const hour = Number(match[1]);
-        const minute = Number(match[2]);
+        const minute = match[2] ? Number(match[2]) : 0;
         if (hour < 1 || hour > 12) return null;
-
         const isPM = match[3].toUpperCase() === 'PM';
         return ((hour % 12) + (isPM ? 12 : 0)) * 60 + minute;
     }
 
     function commitEnteredTime() {
+        if (!timeEntry.value.trim()) {
+            timeEntry.value = formatDisplayTime(currentMinutes);
+            return;
+        }
         const enteredMinutes = parseEnteredTime(timeEntry.value);
         if (enteredMinutes === null) {
             timeEntry.setCustomValidity('Enter a time like 9:41 AM or 2:05 PM.');
             timeEntry.reportValidity();
             return;
         }
-
         timeEntry.setCustomValidity('');
-        currentMinutes = enteredMinutes;
-        updateClockDisplay(currentMinutes, false);
+        setTime(enteredMinutes, true);
+        timeEntry.value = formatDisplayTime(currentMinutes);
     }
 
     timeEntry.addEventListener('input', () => timeEntry.setCustomValidity(''));
@@ -366,64 +470,53 @@ function initializeClockPicker() {
             timeEntry.blur();
         }
     });
-    timeEntry.addEventListener('blur', () => {
-        if (timeEntry.value.trim()) commitEnteredTime();
-    });
+    timeEntry.addEventListener('blur', commitEnteredTime);
+
+    if (amBtn && pmBtn) {
+        amBtn.addEventListener('click', () => setTime(currentMinutes % 720, true));
+        pmBtn.addEventListener('click', () => setTime((currentMinutes % 720) + 720, true));
+    }
 
     clock.addEventListener('pointerdown', (event) => {
         event.preventDefault();
-        currentMinutes = getTimeFromAngle(getPointerAngle(event.clientX, event.clientY));
-        updateClockDisplay(currentMinutes, true);
-
-        let previousAngle = getPointerAngle(event.clientX, event.clientY);
-        let accumulatedMinutes = 0;
-        const dragHandler = (moveEvent) => {
-            const angle = getPointerAngle(moveEvent.clientX, moveEvent.clientY);
-            let angleDelta = angle - previousAngle;
-            if (angleDelta > 180) angleDelta -= 360;
-            if (angleDelta < -180) angleDelta += 360;
-            previousAngle = angle;
-
-            accumulatedMinutes += angleDelta * 0.25;
-            const minuteDelta = Math.trunc(accumulatedMinutes);
-            if (minuteDelta !== 0) {
-                accumulatedMinutes -= minuteDelta;
-                currentMinutes = (currentMinutes + minuteDelta + 1440) % 1440;
-                updateClockDisplay(currentMinutes, false);
-            }
-        };
-        const stopDrag = () => {
-            window.removeEventListener('pointermove', dragHandler);
-            window.removeEventListener('pointerup', stopDrag);
-            window.removeEventListener('pointercancel', stopDrag);
-        };
-
-        window.addEventListener('pointermove', dragHandler);
-        window.addEventListener('pointerup', stopDrag);
-        window.addEventListener('pointercancel', stopDrag);
+        dragging = true;
+        clock.classList.add('dragging');
+        try { clock.setPointerCapture(event.pointerId); } catch (err) { /* older browsers */ }
+        setTime(timeFromPointer(event.clientX, event.clientY), false);
     });
+    clock.addEventListener('pointermove', (event) => {
+        if (!dragging) return;
+        setTime(timeFromPointer(event.clientX, event.clientY), false);
+    });
+    function stopDrag() {
+        dragging = false;
+        clock.classList.remove('dragging');
+    }
+    clock.addEventListener('pointerup', stopDrag);
+    clock.addEventListener('pointercancel', stopDrag);
 
     clock.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            currentMinutes = (currentMinutes + 5) % 1440;
-            updateClockDisplay(currentMinutes, true);
-            return;
-        }
-
         const step = event.shiftKey ? 15 : 5;
         if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
             event.preventDefault();
-            currentMinutes = (currentMinutes + step) % 1440;
-            updateClockDisplay(currentMinutes, true);
+            setTime(currentMinutes + step, true);
         } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
             event.preventDefault();
-            currentMinutes = (currentMinutes - step + 1440) % 1440;
-            updateClockDisplay(currentMinutes, true);
+            setTime(currentMinutes - step, true);
+        } else if (event.key === 'PageUp') {
+            event.preventDefault();
+            setTime(currentMinutes + 60, true);
+        } else if (event.key === 'PageDown') {
+            event.preventDefault();
+            setTime(currentMinutes - 60, true);
         }
     });
 
     createClockTicks();
-    applyClockAppearance();
-    updateClockDisplay(currentMinutes, false);
+    setTime(currentMinutes, false);
+
+    return function resetClock() {
+        const resetNow = new Date();
+        setTime(resetNow.getHours() * 60 + resetNow.getMinutes(), false);
+    };
 }

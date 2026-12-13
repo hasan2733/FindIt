@@ -85,8 +85,8 @@ function setupAuthUI() {
     const currentUser = getCurrentUser();
     if (currentUser) {
         navAuth.innerHTML = `
-            <span style="color:#4b5563;">Signed in as ${currentUser.name}</span>
-            <button class="btn btn-outline" id="logoutBtn" style="padding:0.4rem 0.8rem;">Logout</button>
+            <span class="nav-user-label">Signed in as <strong>${escapeHtml(currentUser.name)}</strong></span>
+            <button class="btn btn-outline nav-logout-btn" id="logoutBtn">Logout</button>
         `;
         const logoutBtn = document.getElementById('logoutBtn');
         if (logoutBtn) {
