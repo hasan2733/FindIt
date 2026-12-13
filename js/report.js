@@ -197,13 +197,24 @@ function processPhoto(file) {
     });
 }
 
+const touchedFields = new Set();
+
 function setupFormValidation() {
     const requiredFields = ['itemName', 'category', 'description', 'location', 'date'];
     requiredFields.forEach(id => {
         const el = document.getElementById(id);
-        el.addEventListener('blur', () => validateField(id));
-        el.addEventListener('input', () => {
-            if (el.closest('.form-group').classList.contains('has-error')) validateField(id);
+        // Errors only appear after the user leaves a field or submits,
+        // and clear the moment the field becomes valid again.
+        el.addEventListener('blur', () => {
+            touchedFields.add(id);
+            validateField(id);
+        });
+        ['input', 'change'].forEach(eventName => {
+            el.addEventListener(eventName, () => {
+                if (touchedFields.has(id) || el.closest('.form-group').classList.contains('has-error')) {
+                    validateField(id);
+                }
+            });
         });
     });
 }
@@ -220,13 +231,32 @@ function validateField(fieldId) {
         message = 'This field is required.';
     }
 
+    const timeGroup = document.querySelector('.time-group');
+    const timeError = document.getElementById('timeError');
     if (fieldId === 'date' && el.value) {
-        const timeValue = document.getElementById('time')?.value || '00:00';
-        const selected = new Date(`${el.value}T${timeValue}:00`);
-        if (!Number.isNaN(selected.getTime()) && selected > new Date()) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const selectedDate = new Date(`${el.value}T00:00:00`);
+        if (selectedDate > today) {
             isValid = false;
-            message = 'Date and time cannot be in the future.';
+            message = 'Date cannot be in the future.';
+        } else {
+            const timeValue = document.getElementById('time')?.value || '00:00';
+            const selected = new Date(`${el.value}T${timeValue}:00`);
+            if (!Number.isNaN(selected.getTime()) && selected > new Date()) {
+                // Blame the clock, not the (correctly filled) date field.
+                isValid = false;
+                if (timeGroup) timeGroup.classList.add('has-error');
+                if (timeError) timeError.textContent = 'That time is still in the future. Pick an earlier time, or an earlier date.';
+                group.classList.remove('has-error');
+                if (errorEl) errorEl.textContent = '';
+                return false;
+            }
         }
+    }
+    if (fieldId === 'date' && isValid) {
+        if (timeGroup) timeGroup.classList.remove('has-error');
+        if (timeError) timeError.textContent = '';
     }
 
     if (fieldId === 'description' && el.value.length > 500) {
@@ -244,6 +274,7 @@ function validateForm() {
     const fields = ['itemName', 'category', 'description', 'location', 'date'];
     // Validate every field (no short-circuit) so all errors show at once,
     // then focus the first invalid one.
+    fields.forEach(id => touchedFields.add(id));
     const results = fields.map(id => ({ id, valid: validateField(id) }));
     const firstInvalid = results.find(result => !result.valid);
     if (firstInvalid) {
@@ -381,7 +412,11 @@ function initializeClockPicker() {
         clock.setAttribute('aria-valuetext', formatDisplayTime(currentMinutes));
         // Keep the date+time future check honest while the clock moves.
         const dateGroup = document.getElementById('date')?.closest('.form-group');
-        if (dateGroup && dateGroup.classList.contains('has-error')) validateField('date');
+        const timeGroup = document.querySelector('.time-group');
+        if ((dateGroup && dateGroup.classList.contains('has-error')) ||
+            (timeGroup && timeGroup.classList.contains('has-error'))) {
+            validateField('date');
+        }
     }
 
     function setTime(minutes, animate = false) {

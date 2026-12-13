@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="apple-touch-icon" href="assets/logo.svg">
     <link rel="manifest" href="site.webmanifest">
-    <link rel="stylesheet" href="css/style.css?v=20261213c">
+    <link rel="stylesheet" href="css/style.css?v=20261213d">
 </head>
 <body class="page-report">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -37,33 +37,33 @@
         <h1 class="page-title">Report an Item</h1>
         <p class="page-subtitle">Tell us what happened and we'll help you find a match.</p>
         <div class="report-layout">
-        <form id="reportForm" class="report-form">
+        <form id="reportForm" class="report-form" novalidate>
             <div class="form-section">
-                <h2>What happened?</h2>
+                <h2><span class="section-step">1</span> What happened?</h2>
                 <div class="radio-group">
                     <label class="radio-card">
                         <input type="radio" name="reportType" value="lost" id="lostRadio" checked>
-                        <span class="radio-content">I Lost Something</span>
+                        <span class="radio-content">I lost something</span>
                     </label>
                     <label class="radio-card">
                         <input type="radio" name="reportType" value="found" id="foundRadio">
-                        <span class="radio-content">I Found Something</span>
+                        <span class="radio-content">I found something</span>
                     </label>
                 </div>
             </div>
 
             <div class="form-section">
-                <h2>Item Details</h2>
+                <h2><span class="section-step">2</span> Item details</h2>
                 <div class="form-grid">
                     <div class="form-group">
-                        <label for="itemName">Item Name *</label>
-                        <input type="text" id="itemName" required>
-                        <span class="form-error">This field is required.</span>
+                        <label for="itemName">Item name *</label>
+                        <input type="text" id="itemName" required placeholder="e.g., Black wallet">
+                        <span class="form-error"></span>
                     </div>
                     <div class="form-group">
                         <label for="category">Category *</label>
                         <select id="category" required>
-                            <option value="">Select Category</option>
+                            <option value="">Select category</option>
                             <option value="Electronics">Electronics</option>
                             <option value="Documents">Documents</option>
                             <option value="Accessories">Accessories</option>
@@ -71,36 +71,53 @@
                             <option value="Keys">Keys</option>
                             <option value="Other">Other</option>
                         </select>
-                        <span class="form-error">This field is required.</span>
+                        <span class="form-error"></span>
                     </div>
                     <div class="form-group full-width">
                         <label for="description">Description *</label>
-                        <textarea id="description" rows="3" required maxlength="500"></textarea>
+                        <textarea id="description" rows="3" required maxlength="500" placeholder="Colour, size, marks — anything that helps identify it"></textarea>
                         <div class="char-counter" id="charCount">0 / 500</div>
-                        <span class="form-error">This field is required.</span>
+                        <span class="form-error"></span>
                     </div>
                     <div class="form-group">
-                        <label for="location">Location *</label>
-                        <select id="location" required>
-                            <option value="">Select Location</option>
-                            <option value="Library">Library</option>
-                            <option value="Cafeteria">Cafeteria</option>
-                            <option value="Academic Building">Academic Building</option>
-                            <option value="Parking">Parking</option>
-                            <option value="Lab">Lab</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        <span class="form-error">This field is required.</span>
+                        <label for="color">Colour</label>
+                        <input type="text" id="color" placeholder="e.g., Black">
                     </div>
                     <div class="form-group">
-                        <label for="date">Date *</label>
-                        <input type="date" id="date" required>
-                        <span class="form-error">This field is required.</span>
+                        <label for="brand">Brand</label>
+                        <input type="text" id="brand" placeholder="e.g., Casio">
                     </div>
-                    <div class="form-group">
-                        <label for="time">Approximate Time</label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2><span class="section-step">3</span> Where and when</h2>
+                <div class="where-when-grid">
+                    <div class="where-fields">
+                        <div class="form-group">
+                            <label for="location">Location *</label>
+                            <select id="location" required>
+                                <option value="">Select location</option>
+                                <option value="Library">Library</option>
+                                <option value="Cafeteria">Cafeteria</option>
+                                <option value="Academic Building">Academic Building</option>
+                                <option value="Parking">Parking</option>
+                                <option value="Lab">Lab</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span class="form-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date *</label>
+                            <input type="date" id="date" required>
+                            <span class="form-error"></span>
+                        </div>
+                        <p class="field-hint">Pick the day it happened, then set the approximate time on the clock.</p>
+                    </div>
+                    <div class="form-group time-group">
+                        <label id="timeLabel">Approximate time</label>
                         <div class="time-picker-wrapper">
-                            <div class="circular-clock" id="circularClock" role="slider" tabindex="0" aria-label="Time picker. Click or drag the clock, or use arrow keys." aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" aria-valuetext="">
+                            <div class="circular-clock" id="circularClock" role="slider" tabindex="0" aria-labelledby="timeLabel" aria-label="Time picker. Click or drag the clock, or use arrow keys." aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" aria-valuetext="">
                                 <svg class="clock-svg" viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="100" cy="100" r="95" class="clock-border" />
                                     <circle cx="100" cy="100" r="90" class="clock-face" />
@@ -127,49 +144,57 @@
                                     <circle cx="100" cy="100" r="6" class="clock-center-dot" />
                                 </svg>
                                 <input type="hidden" id="time">
+                            </div>
+                            <div class="clock-controls">
                                 <div class="clock-digital" id="clockDigital">--:--</div>
+                                <div class="ampm-toggle" role="group" aria-label="AM or PM">
+                                    <button type="button" class="ampm-btn" id="amBtn" aria-pressed="true">AM</button>
+                                    <button type="button" class="ampm-btn" id="pmBtn" aria-pressed="false">PM</button>
+                                </div>
                             </div>
-                            <div class="ampm-toggle" role="group" aria-label="AM or PM">
-                                <button type="button" class="ampm-btn" id="amBtn" aria-pressed="true">AM</button>
-                                <button type="button" class="ampm-btn" id="pmBtn" aria-pressed="false">PM</button>
+                            <div class="clock-entry-row">
+                                <label class="clock-time-label" for="timeEntry">Exact time</label>
+                                <input class="clock-time-entry" id="timeEntry" type="text" inputmode="text" autocomplete="off" placeholder="9:41 AM" aria-describedby="timeEntryHint">
                             </div>
-                            <label class="clock-time-label" for="timeEntry">Or enter an exact time</label>
-                            <input class="clock-time-entry" id="timeEntry" type="text" inputmode="text" autocomplete="off" placeholder="9:41 AM" aria-describedby="timeEntryHint">
-                            <p class="clock-hint" id="timeEntryHint">Click or drag the clock to set a time, or type a time such as 9:41 AM.</p>
+                            <p class="clock-hint" id="timeEntryHint">Drag the clock or type a time like 9:41 AM.</p>
+                            <span class="form-error" id="timeError"></span>
                         </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="color">Color</label>
-                        <input type="text" id="color" placeholder="e.g., Black">
-                    </div>
-                    <div class="form-group">
-                        <label for="brand">Brand</label>
-                        <input type="text" id="brand" placeholder="e.g., Casio">
-                    </div>
-                    <div class="form-group full-width">
-                        <label for="uniqueFeatures">Unique Features (helps verification)</label>
-                        <textarea id="uniqueFeatures" rows="2" placeholder="e.g., Name sticker on back, scratch near logo"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="photo">Photo (optional)</label>
-                        <input type="file" id="photo" accept="image/*">
-                        <img id="photoPreview" class="photo-preview" alt="Photo preview">
-                    </div>
-                    <div class="form-group">
-                        <label for="contactPref">Contact Preference</label>
-                        <select id="contactPref">
-                            <option value="email">Email</option>
-                            <option value="message">In-app Message</option>
-                        </select>
-                    </div>
-                    <div class="form-group full-width">
-                        <label for="identifiable">What makes this item identifiable? (for verification)</label>
-                        <input type="text" id="identifiable" placeholder="Answer that only the owner would know">
                     </div>
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block">Submit Report</button>
+            <div class="form-section">
+                <h2><span class="section-step">4</span> Photo and verification</h2>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="photo">Photo (optional)</label>
+                        <div class="photo-dropzone">
+                            <input type="file" id="photo" accept="image/*">
+                            <p class="photo-dropzone-text">Choose a photo of the item — it helps the owner recognise it.</p>
+                            <img id="photoPreview" class="photo-preview" alt="Photo preview">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="uniqueFeatures">Unique features</label>
+                        <textarea id="uniqueFeatures" rows="2" placeholder="e.g., Name sticker on back, scratch near logo"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactPref">Contact preference</label>
+                        <select id="contactPref">
+                            <option value="email">Email</option>
+                            <option value="message">In-app message</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="identifiable">What makes this item identifiable?</label>
+                        <input type="text" id="identifiable" placeholder="An answer only the owner would know">
+                        <p class="field-hint">Used to verify ownership before handover. It is not shown publicly.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block report-submit">Submit report</button>
+            <p class="submit-hint">We will check for matching reports right away and show the result on your dashboard.</p>
         </form>
 
         <aside class="tips-sidebar">
@@ -236,8 +261,8 @@
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
     <script src="js/data.js"></script>
-    <script src="js/app.js?v=20261213c"></script>
+    <script src="js/app.js?v=20261213d"></script>
     <script src="js/safe-exchange.js"></script>
-    <script src="js/report.js?v=20261213c"></script>
+    <script src="js/report.js?v=20261213d"></script>
 </body>
 </html>
