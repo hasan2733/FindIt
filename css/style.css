@@ -3300,3 +3300,34 @@ img { max-width: 100%; height: auto; }
   .stat-number { font-size: 1.4rem; }
   .stat-label { font-size: 0.82rem; }
 }
+
+/* ===== POLISH FIX (2026-12-14) =====
+   QA at desktop 1920px: home cards showed 2-up with huge side margins
+   and big section gaps, author photo was rounded-square not round.
+   Explicit grid breakpoints guarantee 4-up desktop / 2-up tablet /
+   1-up phone on home and explore alike (auto-fill minmax depended on
+   container width and could drop to 2 wide columns). */
+.items-grid { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1099px) {
+  .items-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .items-grid { grid-template-columns: 1fr; }
+}
+
+/* Tighter, even section rhythm on the home page (was 4rem padding
+   top+bottom per section plus a 3rem extra margin = cavernous gaps) */
+.how-it-works, .category-section, .recent-section, .success-section,
+.location-section, .faq-section {
+  padding-block: clamp(2.4rem, 5vw, 3.4rem);
+}
+.recent-section-spaced { margin-top: 0; }
+
+/* Author photo: true round portrait everywhere (teaser + About hero),
+   gradient ring and initials fallback stay round too */
+.author-avatar { border-radius: 50%; aspect-ratio: 1; }
+.author-hero .author-avatar { border-radius: 50%; }
+.author-photo, .author-initials { border-radius: 50%; }
+@media (max-width: 640px) {
+  .author-hero .author-avatar { border-radius: 50%; }
+}

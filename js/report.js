@@ -4,6 +4,21 @@
 // matching runs for found reports too, full validation, double-submit guard.
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Date + clock initialise BEFORE the login guard so a logged-out
+    // visitor never sees a broken-looking flash (clock "--:--", AM
+    // selected, empty date) during the redirect delay.
+    const dateInput = document.getElementById('date');
+    if (dateInput) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        dateInput.max = `${yyyy}-${mm}-${dd}`;
+        if (!dateInput.value) dateInput.value = `${yyyy}-${mm}-${dd}`;
+        dateInput.addEventListener('change', () => validateField('date'));
+    }
+    const resetClock = initializeClockPicker();
+
     const user = getCurrentUser();
     if (!user) {
         showToast('Please login to report an item.');
@@ -17,21 +32,9 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById(type + 'Radio').checked = true;
     }
 
-    const dateInput = document.getElementById('date');
-    if (dateInput) {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        dateInput.max = `${yyyy}-${mm}-${dd}`;
-        if (!dateInput.value) dateInput.value = `${yyyy}-${mm}-${dd}`;
-        dateInput.addEventListener('change', () => validateField('date'));
-    }
-
     setupFormValidation();
     setupPhotoPreview();
     setupCharCounter();
-    const resetClock = initializeClockPicker();
 
     const form = document.getElementById('reportForm');
     const submitBtn = form.querySelector('button[type="submit"]');
