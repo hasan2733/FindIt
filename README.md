@@ -165,7 +165,7 @@ A production version could add:
 
 - Portfolio: https://abidhasan27.me
 - GitHub: https://github.com/hasan2733
-- LinkedIn: https://www.linkedin.com/in/abid-hasan-592083282
+- LinkedIn: https://www.linkedin.com/in/abidhasan720
 - About the Author page: https://hasan2733.github.io/FindIt/about-author.html
 
 ## 📄 License
