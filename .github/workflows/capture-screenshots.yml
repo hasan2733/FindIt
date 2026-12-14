@@ -1,0 +1,50 @@
+name: Capture README screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Capture screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p docs/screenshots
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/http-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill $server_pid' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break
+            sleep 1
+          done
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium)"
+          echo "Using $chrome"
+          capture() {
+            "$chrome" --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+              --force-device-scale-factor=1 --window-size=1440,1000 \
+              --virtual-time-budget=10000 --screenshot="$1" "$2"
+            test -s "$1"
+            ls -lh "$1"
+          }
+          capture docs/screenshots/home.png http://127.0.0.1:8000/index.html
+          capture docs/screenshots/explore.png http://127.0.0.1:8000/explore.html
+          capture docs/screenshots/report.png http://127.0.0.1:8000/report.html
+
+      - name: Commit screenshots
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/home.png docs/screenshots/explore.png docs/screenshots/report.png
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged"
+            exit 0
+          fi
+          git commit -m "docs: add README screenshots (#3)"
+          git push
