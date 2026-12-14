@@ -32,6 +32,33 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById(type + 'Radio').checked = true;
     }
 
+    // Edit mode: pre-fill the form from an existing own report (Dashboard > Edit)
+    const editId = urlParams.get('edit');
+    const editingItem = editId ? getItems().find(i => i.id === editId && i.userId === user.id) : null;
+    if (editId && !editingItem) {
+        showToast('That report was not found or is not yours.');
+        setTimeout(() => window.location.href = 'dashboard.html', 1200);
+        return;
+    }
+    if (editingItem) {
+        const setVal = (id, value) => { const el = document.getElementById(id); if (el && value != null) el.value = value; };
+        const radio = document.getElementById(editingItem.type + 'Radio');
+        if (radio) radio.checked = true;
+        setVal('itemName', editingItem.itemName);
+        setVal('category', editingItem.category);
+        setVal('description', editingItem.description);
+        setVal('location', editingItem.location);
+        setVal('date', editingItem.date);
+        setVal('time', editingItem.time);
+        setVal('color', editingItem.color);
+        setVal('brand', editingItem.brand);
+        setVal('uniqueFeatures', editingItem.uniqueFeatures);
+        setVal('contactPref', editingItem.contactPref);
+        setVal('identifiable', editingItem.identifiable);
+        const submitLabel = document.querySelector('#reportForm button[type="submit"]');
+        if (submitLabel) submitLabel.textContent = 'Save Changes';
+    }
+
     setupFormValidation();
     setupPhotoPreview();
     setupCharCounter();
@@ -72,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             const newItem = {
-                id: 'item' + Date.now(),
+                id: editingItem ? editingItem.id : 'item' + Date.now(),
                 type: reportType,
                 itemName: document.getElementById('itemName').value.trim(),
                 category: document.getElementById('category').value,
@@ -85,15 +112,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 uniqueFeatures: document.getElementById('uniqueFeatures').value.trim(),
                 contactPref: document.getElementById('contactPref').value,
                 identifiable: document.getElementById('identifiable').value.trim(),
-                photo: photoData,
-                status: reportType,
+                photo: photoData || (editingItem ? editingItem.photo : null),
+                status: editingItem && editingItem.status === 'returned' ? 'returned' : reportType,
                 userId: currentUser.id,
-                createdAt: new Date().toISOString(),
+                createdAt: editingItem ? editingItem.createdAt : new Date().toISOString(),
                 matchScore: null
             };
 
             const items = getItems();
-            items.push(newItem);
+            if (editingItem) {
+                const idx = items.findIndex(i => i.id === editingItem.id);
+                if (idx >= 0) items[idx] = newItem; else items.push(newItem);
+            } else {
+                items.push(newItem);
+            }
 
             // Matching runs both ways: a lost report matches found items,
             // and a found report matches existing lost items.
@@ -133,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 setItems(items);
             }
 
-            showToast(`Report submitted!${matchMessage}`);
+            showToast(editingItem ? `Report updated!${matchMessage}` : `Report submitted!${matchMessage}`);
             if (photoDropped) {
                 setTimeout(() => showToast('Photo was too large to save, so the report was saved without it.'), 600);
             }

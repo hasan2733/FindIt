@@ -173,6 +173,28 @@ function setupAuthModal() {
         }
     });
 
+    // Show/hide password toggle (works in both sign-in and sign-up modes)
+    const passwordInput = document.getElementById('authPassword');
+    if (passwordInput && !document.getElementById('authPasswordToggle')) {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.id = 'authPasswordToggle';
+        toggle.className = 'btn btn-outline btn-sm';
+        toggle.textContent = 'Show';
+        toggle.setAttribute('aria-label', 'Show password');
+        toggle.setAttribute('aria-pressed', 'false');
+        toggle.style.marginTop = '0.4rem';
+        toggle.addEventListener('click', function() {
+            const showing = passwordInput.type === 'text';
+            passwordInput.type = showing ? 'password' : 'text';
+            toggle.textContent = showing ? 'Show' : 'Hide';
+            toggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            toggle.setAttribute('aria-pressed', String(!showing));
+            passwordInput.focus();
+        });
+        passwordInput.insertAdjacentElement('afterend', toggle);
+    }
+
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         const email = document.getElementById('authEmail').value;
@@ -181,6 +203,10 @@ function setupAuthModal() {
 
         let users = getUsers();
         if (authMode === 'signup') {
+            if (password.length < 6) {
+                showToast('Password must be at least 6 characters.');
+                return;
+            }
             // Check if user exists
             const existing = users.find(u => u.email === email);
             if (existing) {

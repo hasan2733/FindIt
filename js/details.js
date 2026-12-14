@@ -39,7 +39,7 @@ function loadItemDetails(itemId) {
     if (item.type === 'lost' && item.status !== 'returned') {
         const matches = findMatchesForItem(item, items);
         if (matches.length > 0) {
-            matchHtml = `<div class="match-score">Best match: ${matches[0].score}% (${matches[0].item.itemName})</div>`;
+            matchHtml = `<div class="match-score">Best match: ${escapeHtml(matches[0].score)}% (${escapeHtml(matches[0].item.itemName)})</div>`;
         }
     }
 
@@ -67,21 +67,21 @@ function loadItemDetails(itemId) {
         <div class="details-layout">
             <div class="item-detail-card">
                 <div class="item-detail-visual">
-                    ${item.photo ? `<img src="${item.photo}" alt="${item.itemName}" class="detail-photo" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">` : `<span class="item-icon-large">${icon}</span>`}
-                    <span>${item.category}</span>
+                    ${item.photo ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.itemName)}" class="detail-photo" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">` : `<span class="item-icon-large">${icon}</span>`}
+                    <span>${escapeHtml(item.category)}</span>
                 </div>
                 <div class="item-detail-info">
                     <span class="item-type ${statusClass}">${statusText}</span>
-                    <h2>${item.itemName}</h2>
+                    <h2>${escapeHtml(item.itemName)}</h2>
                     ${matchHtml}
-                    <p><strong>Category:</strong> ${item.category}</p>
-                    <p><strong>Location:</strong> ${item.location}</p>
-                    <p><strong>Date:</strong> ${item.date}</p>
-                    ${item.time ? `<p><strong>Time:</strong> ${item.time}</p>` : ''}
-                    ${item.color ? `<p><strong>Color:</strong> ${item.color}<span class="color-swatch" style="background:${colorHex}"></span></p>` : ''}
-                    ${item.brand ? `<p><strong>Brand:</strong> ${item.brand}</p>` : ''}
-                    <p><strong>Description:</strong> ${item.description}</p>
-                    ${item.uniqueFeatures ? `<p><strong>Unique Features:</strong> ${item.uniqueFeatures}</p>` : ''}
+                    <p><strong>Category:</strong> ${escapeHtml(item.category)}</p>
+                    <p><strong>Location:</strong> ${escapeHtml(item.location)}</p>
+                    <p><strong>Date:</strong> ${escapeHtml(item.date)}</p>
+                    ${item.time ? `<p><strong>Time:</strong> ${escapeHtml(item.time)}</p>` : ''}
+                    ${item.color ? `<p><strong>Color:</strong> ${escapeHtml(item.color)}<span class="color-swatch" style="background:${colorHex}"></span></p>` : ''}
+                    ${item.brand ? `<p><strong>Brand:</strong> ${escapeHtml(item.brand)}</p>` : ''}
+                    <p><strong>Description:</strong> ${escapeHtml(item.description)}</p>
+                    ${item.uniqueFeatures ? `<p><strong>Unique Features:</strong> ${escapeHtml(item.uniqueFeatures)}</p>` : ''}
 
                     <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
                         ${item.type === 'found' && item.status !== 'returned' ?

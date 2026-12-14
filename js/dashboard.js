@@ -95,9 +95,32 @@ function renderItemList(containerId, items, type) {
                 ${item.matchScore ? `<span class="match-badge">${escapeHtml(item.matchScore)}% match</span>` : ''}
             </div>
             <a href="details.html?id=${encodeURIComponent(item.id)}" class="btn btn-outline btn-sm dashboard-item-btn">View</a>
+            <a href="report.html?edit=${encodeURIComponent(item.id)}" class="btn btn-outline btn-sm dashboard-item-btn">Edit</a>
+            <button type="button" class="btn btn-outline btn-sm dashboard-item-btn" data-delete-item="${escapeHtml(item.id)}">Delete</button>
         `;
+        const deleteBtn = div.querySelector('[data-delete-item]');
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', () => deleteMyItem(item.id));
+        }
         container.appendChild(div);
     });
+}
+
+function deleteMyItem(itemId) {
+    const user = getCurrentUser();
+    if (!user) return;
+    const items = getItems();
+    const item = items.find(i => i.id === itemId);
+    if (!item || item.userId !== user.id) return;
+    if (!confirm(`Delete your report "${item.itemName}"? This cannot be undone.`)) return;
+    setItems(items.filter(i => i.id !== itemId));
+    if (typeof getClaims === 'function' && typeof setClaims === 'function') {
+        setClaims(getClaims().filter(c => c.itemId !== itemId));
+    }
+    showToast('Report deleted.');
+    renderDashboardStats(user);
+    renderMyItems(user);
+    renderClaimRequests(user);
 }
 
 function renderClaimRequests(user) {
@@ -127,8 +150,8 @@ function renderClaimRequests(user) {
         const div = document.createElement('div');
         div.className = 'dashboard-item claim-item';
         div.innerHTML = `
-            <p><strong>${item.itemName}</strong></p>
-            <p class="dashboard-item-meta">Claimed by ${claimant ? claimant.name : 'Unknown'} · ${new Date(claim.claimDate).toLocaleDateString()}</p>
+            <p><strong>${escapeHtml(item.itemName)}</strong></p>
+            <p class="dashboard-item-meta">Claimed by ${escapeHtml(claimant ? claimant.name : 'Unknown')} · ${new Date(claim.claimDate).toLocaleDateString()}</p>
             <span class="claim-status claim-${claim.status}">${claim.status.toUpperCase()}</span>
             <div class="claim-actions"></div>
         `;

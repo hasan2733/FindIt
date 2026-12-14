@@ -91,7 +91,10 @@ function getFilteredItems() {
             item.description.toLowerCase().includes(searchText) ||
             (item.brand && item.brand.toLowerCase().includes(searchText)) ||
             (item.location && item.location.toLowerCase().includes(searchText)) ||
-            (item.category && item.category.toLowerCase().includes(searchText))
+            (item.category && item.category.toLowerCase().includes(searchText)) ||
+            (item.uniqueFeatures && item.uniqueFeatures.toLowerCase().includes(searchText)) ||
+            (item.identifiable && item.identifiable.toLowerCase().includes(searchText)) ||
+            (item.color && item.color.toLowerCase().includes(searchText))
         );
     }
 
