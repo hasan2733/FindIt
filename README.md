@@ -170,4 +170,4 @@ A production version could add:
 
 ## 📄 License
 
-No license is currently specified in this repository.
+This project is licensed under the [MIT License](LICENSE).
