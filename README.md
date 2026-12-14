@@ -28,6 +28,20 @@
 
 > **Live demo:** https://hasan2733.github.io/FindIt/
 
+## 📸 Screenshots
+
+![FindIt home page](docs/screenshots/home.png)
+
+*Home — search for lost and found items, browse categories, and see recent listings.*
+
+![FindIt explore page](docs/screenshots/explore.png)
+
+*Explore — browse and filter lost and found listings.*
+
+![FindIt report item form](docs/screenshots/report.png)
+
+*Report an item — describe what happened, where, and how the owner can verify it.*
+
 ## 🚀 Highlights
 
 - 🏠 **Home** — search, categories, recent lost/found items, active locations, and returned-item stories
