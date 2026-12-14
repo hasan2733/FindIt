@@ -16,6 +16,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p docs/screenshots
+          # The report page redirects logged-out visitors home, so seed a
+          # demo user first. This file only exists on the runner.
+          cat > screenshot-seed.html <<'HTML'
+          <script>
+            localStorage.setItem('findit_current_user', JSON.stringify({id: 'screenshot-demo', name: 'Demo User', email: 'demo@example.com'}));
+            location.replace('/report.html');
+          </script>
+          HTML
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/http-server.log 2>&1 &
           server_pid=$!
           trap 'kill $server_pid' EXIT
@@ -34,7 +42,7 @@ jobs:
           }
           capture docs/screenshots/home.png http://127.0.0.1:8000/index.html
           capture docs/screenshots/explore.png http://127.0.0.1:8000/explore.html
-          capture docs/screenshots/report.png http://127.0.0.1:8000/report.html
+          capture docs/screenshots/report.png http://127.0.0.1:8000/screenshot-seed.html
 
       - name: Commit screenshots
         run: |
