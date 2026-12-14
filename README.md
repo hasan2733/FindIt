@@ -177,6 +177,8 @@ A production version could add:
 
 **Abid Hasan** — fourth-year CSE student at Southeast University, building practical software and open-source tools.
 
+I also write practical web-development notes on my tech blog, [LearnWithAbid](https://learnwithabid.tech), including [CSS Animations: Making Web Pages Alive](https://learnwithabid.tech/posts/css-animations.html), on the kind of front-end polish used in FindIt's interface.
+
 - Portfolio: https://abidhasan27.me
 - GitHub: https://github.com/hasan2733
 - LinkedIn: https://www.linkedin.com/in/abidhasan720
